@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Calculator, ClipboardList, Package, Settings, TrendingUp } from 'lucide-react'
+import { Calculator, ClipboardList, Moon, Package, Settings, Sun, TrendingUp } from 'lucide-react'
 import type { Rota } from '../hooks/useRota'
 
 const ITENS: { rota: Rota; rotulo: string; Icone: typeof Calculator }[] = [
@@ -13,10 +13,12 @@ const ITENS: { rota: Rota; rotulo: string; Icone: typeof Calculator }[] = [
 interface Props {
   rota: Rota
   navegar: (rota: Rota) => void
+  tema: 'escuro' | 'claro'
+  alternarTema: () => void
   children: ReactNode
 }
 
-export function Layout({ rota, navegar, children }: Props) {
+export function Layout({ rota, navegar, tema, alternarTema, children }: Props) {
   return (
     <div className="layout-raiz flex h-full flex-col md:flex-row">
       {/* Barra lateral (tablet/desktop) */}
@@ -29,6 +31,11 @@ export function Layout({ rota, navegar, children }: Props) {
             <Icone size={26} />
           </BotaoNav>
         ))}
+        <div className="mt-auto">
+          <BotaoNav ativo={false} onClick={alternarTema} rotulo={tema === 'escuro' ? 'Claro' : 'Escuro'}>
+            {tema === 'escuro' ? <Sun size={24} /> : <Moon size={24} />}
+          </BotaoNav>
+        </div>
       </nav>
 
       <main className="min-h-0 flex-1 overflow-y-auto">{children}</main>

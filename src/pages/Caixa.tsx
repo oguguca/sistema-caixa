@@ -11,6 +11,7 @@ import { ModalAbrirCaixa } from '../components/fechamento/ModalAbrirCaixa'
 import { useCaixaAberto } from '../db/caixa'
 import { criarComanda, definirAjustes, lancarProduto, useComandas } from '../db/comandas'
 import { useConfig } from '../db/config'
+import { useAtalho } from '../hooks/useAtalho'
 import { useCategorias, useProdutos } from '../db/produtos'
 import type { Produto, Venda } from '../db/tipos'
 import { calcularTotais, quantidadeTotal } from '../utils/comanda'
@@ -74,19 +75,10 @@ export default function Caixa() {
     setModal(caixa ? 'pagamento' : 'abrirCaixa')
   }
 
-  // F2 abre o pagamento. O ref evita registrar o atalho de novo a cada render.
-  const refCobrar = useRef(cobrar)
-  refCobrar.current = cobrar
-  useEffect(() => {
-    const aoTeclar = (e: KeyboardEvent) => {
-      if (e.key === 'F2') {
-        e.preventDefault()
-        refCobrar.current()
-      }
-    }
-    window.addEventListener('keydown', aoTeclar)
-    return () => window.removeEventListener('keydown', aoTeclar)
-  }, [])
+  const refBusca = useRef<HTMLInputElement>(null)
+  useAtalho('F2', cobrar, { emCampos: true })
+  useAtalho('/', () => refBusca.current?.focus())
+  useAtalho('F4', async () => setAtivaId(await criarComanda()), { emCampos: true })
 
   return (
     <div className="flex h-full min-h-0">
@@ -99,7 +91,13 @@ export default function Caixa() {
             </Botao>
           </div>
         )}
-        <GradeProdutos produtos={produtos} categorias={categorias} quantidades={quantidades} aoTocar={lancar} />
+        <GradeProdutos
+          produtos={produtos}
+          categorias={categorias}
+          quantidades={quantidades}
+          aoTocar={lancar}
+          refBusca={refBusca}
+        />
 
         {/* Resumo fixo no celular */}
         <div className="border-t border-borda bg-superficie p-2 md:hidden">

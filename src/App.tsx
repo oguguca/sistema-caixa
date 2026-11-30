@@ -1,5 +1,6 @@
 import { Layout } from './components/Layout'
 import { useRota } from './hooks/useRota'
+import { useTema } from './hooks/useTema'
 import Caixa from './pages/Caixa'
 import Configuracoes from './pages/Configuracoes'
 import Fechamento from './pages/Fechamento'
@@ -16,9 +17,10 @@ const PAGINAS = {
 
 export default function App() {
   const { rota, navegar } = useRota()
+  const { tema, alternar } = useTema()
   const Pagina = PAGINAS[rota]
   return (
-    <Layout rota={rota} navegar={navegar}>
+    <Layout rota={rota} navegar={navegar} tema={tema} alternarTema={alternar}>
       <Pagina />
     </Layout>
   )
