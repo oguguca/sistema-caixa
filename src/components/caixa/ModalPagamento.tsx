@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from 'react'
-import { Banknote, CreditCard, QrCode, Wallet, X } from 'lucide-react'
+import { Banknote, CreditCard, Minus, Plus, QrCode, Users, Wallet, X } from 'lucide-react'
 import type { Comanda, FormaPagamento, Venda } from '../../db/tipos'
 import { finalizarVenda } from '../../db/vendas'
-import type { Totais } from '../../utils/comanda'
+import { dividirConta, type Totais } from '../../utils/comanda'
 import { formatarMoeda } from '../../utils/dinheiro'
 import { CEDULAS, FORMAS, resolverPagamento, ROTULO_FORMA, type EntradaPagamento } from '../../utils/pagamento'
 import { Botao } from '../Botao'
@@ -21,23 +21,23 @@ interface Props {
   totais: Totais
   aoFechar: () => void
   aoConcluir: (venda: Venda) => void
-  /** Conteúdo extra abaixo do total (ex.: divisão da conta). */
-  extra?: ReactNode
 }
 
-export function ModalPagamento({ comanda, totais, aoFechar, aoConcluir, extra }: Props) {
+export function ModalPagamento({ comanda, totais, aoFechar, aoConcluir }: Props) {
   const total = totais.total
   const [entradas, setEntradas] = useState<EntradaPagamento[]>([])
   const [forma, setForma] = useState<FormaPagamento>('dinheiro')
   const [valor, setValor] = useState(0)
   const [erro, setErro] = useState('')
   const [enviando, setEnviando] = useState(false)
+  const [pessoas, setPessoas] = useState(1)
 
   const antes = resolverPagamento(total, entradas)
   const restante = antes.falta
   const atual = valor > 0 ? [{ forma, valor }] : []
   const resultado = resolverPagamento(total, [...entradas, ...atual])
   const ehDinheiro = forma === 'dinheiro'
+  const partes = dividirConta(total, pessoas)
 
   const trocarForma = (nova: FormaPagamento) => {
     setForma(nova)
@@ -104,7 +104,40 @@ export function ModalPagamento({ comanda, totais, aoFechar, aoConcluir, extra }:
           <span className="num text-5xl font-black">{formatarMoeda(total)}</span>
         </div>
 
-        {extra}
+        <div className="grid gap-2 rounded-2xl border border-borda p-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="flex items-center gap-2 font-semibold">
+              <Users size={20} /> Dividir entre
+            </span>
+            <div className="flex items-center gap-1">
+              <Botao tamanho="sm" aria-label="Menos pessoas" onClick={() => setPessoas(Math.max(1, pessoas - 1))} disabled={pessoas === 1}>
+                <Minus size={18} />
+              </Botao>
+              <span className="num w-10 text-center text-xl font-bold">{pessoas}</span>
+              <Botao tamanho="sm" aria-label="Mais pessoas" onClick={() => setPessoas(Math.min(50, pessoas + 1))}>
+                <Plus size={18} />
+              </Botao>
+            </div>
+          </div>
+          {pessoas > 1 && (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="num text-lg">
+                <strong className="text-2xl">{formatarMoeda(partes[0])}</strong> por pessoa
+                {partes[0] !== partes[pessoas - 1] && (
+                  <span className="block text-sm text-suave">
+                    ({partes.filter((p) => p === partes[0]).length} × {formatarMoeda(partes[0])} e{' '}
+                    {partes.filter((p) => p !== partes[0]).length} × {formatarMoeda(partes[pessoas - 1])})
+                  </span>
+                )}
+              </span>
+              {restante > 0 && (
+                <Botao tamanho="sm" variante="primario" onClick={() => setValor(Math.min(partes[0], restante))}>
+                  Cobrar 1 parte
+                </Botao>
+              )}
+            </div>
+          )}
+        </div>
 
         {entradas.length > 0 && (
           <div className="grid gap-2 rounded-2xl border border-borda p-3">

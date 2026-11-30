@@ -1,14 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { LockOpen } from 'lucide-react'
+import { LockOpen, Percent } from 'lucide-react'
 import { Botao } from '../components/Botao'
 import { GradeProdutos } from '../components/caixa/GradeProdutos'
+import { ModalAjustes } from '../components/caixa/ModalAjustes'
 import { ModalPagamento } from '../components/caixa/ModalPagamento'
 import { ModalVendaConcluida } from '../components/caixa/ModalVendaConcluida'
 import { PainelComanda } from '../components/caixa/PainelComanda'
 import { SeletorComandas } from '../components/caixa/SeletorComandas'
 import { ModalAbrirCaixa } from '../components/fechamento/ModalAbrirCaixa'
 import { useCaixaAberto } from '../db/caixa'
-import { criarComanda, lancarProduto, useComandas } from '../db/comandas'
+import { criarComanda, definirAjustes, lancarProduto, useComandas } from '../db/comandas'
+import { useConfig } from '../db/config'
 import { useCategorias, useProdutos } from '../db/produtos'
 import type { Produto, Venda } from '../db/tipos'
 import { calcularTotais, quantidadeTotal } from '../utils/comanda'
@@ -22,9 +24,10 @@ export default function Caixa() {
   const comandas = useComandas()
   const [ativaId, setAtivaId] = useState<number | null>(() => Number(localStorage.getItem(CHAVE_ATIVA)) || null)
   const [painelAberto, setPainelAberto] = useState(false)
-  const [modal, setModal] = useState<'pagamento' | 'abrirCaixa' | null>(null)
+  const [modal, setModal] = useState<'pagamento' | 'abrirCaixa' | 'ajustes' | null>(null)
   const [vendaConcluida, setVendaConcluida] = useState<Venda | null>(null)
   const caixa = useCaixaAberto()
+  const config = useConfig()
   const criando = useRef<Promise<number> | null>(null)
 
   const ativa = comandas?.find((c) => c.id === ativaId) ?? comandas?.[0]
@@ -54,6 +57,16 @@ export default function Caixa() {
   const lancar = async (produto: Produto) => {
     const id = await garantirComanda()
     await lancarProduto(id, produto)
+  }
+
+  const servicoAtivo = ativa?.acrescimo?.tipo === 'percentual' && ativa.acrescimo.valor === config.taxaServico
+
+  const alternarServico = () => {
+    if (!ativa?.id) return
+    definirAjustes(ativa.id, {
+      desconto: ativa.desconto,
+      acrescimo: servicoAtivo ? undefined : { tipo: 'percentual', valor: config.taxaServico },
+    })
   }
 
   const cobrar = () => {
@@ -112,6 +125,24 @@ export default function Caixa() {
           comanda={ativa}
           totais={totais}
           topo={<SeletorComandas comandas={comandas ?? []} ativa={ativa} aoSelecionar={setAtivaId} />}
+          ajustes={
+            ativa && ativa.itens.length > 0 ? (
+              <div className="grid grid-cols-2 gap-2">
+                <Botao tamanho="sm" onClick={() => setModal('ajustes')}>
+                  <Percent size={16} /> Desconto
+                  {totais.desconto > 0 && <span className="num text-sucesso">−{formatarMoeda(totais.desconto)}</span>}
+                </Botao>
+                <Botao
+                  tamanho="sm"
+                  variante={servicoAtivo ? 'primario' : 'secundario'}
+                  onClick={alternarServico}
+                  aria-pressed={servicoAtivo}
+                >
+                  Serviço {config.taxaServico}%
+                </Botao>
+              </div>
+            ) : undefined
+          }
           aoCobrar={cobrar}
           aoVoltar={() => setPainelAberto(false)}
         />
@@ -123,6 +154,7 @@ export default function Caixa() {
           aoAbrir={() => ativa && ativa.itens.length > 0 && setModal('pagamento')}
         />
       )}
+      {modal === 'ajustes' && ativa && <ModalAjustes comanda={ativa} aoFechar={() => setModal(null)} />}
       {modal === 'pagamento' && ativa && (
         <ModalPagamento
           comanda={ativa}
