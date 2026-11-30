@@ -1,7 +1,25 @@
+import { Layout } from './components/Layout'
+import { useRota } from './hooks/useRota'
+import Caixa from './pages/Caixa'
+import Configuracoes from './pages/Configuracoes'
+import Fechamento from './pages/Fechamento'
+import Lucro from './pages/Lucro'
+import Produtos from './pages/Produtos'
+
+const PAGINAS = {
+  caixa: Caixa,
+  produtos: Produtos,
+  lucro: Lucro,
+  fechamento: Fechamento,
+  configuracoes: Configuracoes,
+}
+
 export default function App() {
+  const { rota, navegar } = useRota()
+  const Pagina = PAGINAS[rota]
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-gray-900 text-white">
-      <h1 className="text-3xl font-bold">Sistema de Caixa</h1>
-    </main>
+    <Layout rota={rota} navegar={navegar}>
+      <Pagina />
+    </Layout>
   )
 }
