@@ -44,13 +44,14 @@ export function ModalAjustes({ comanda, aoFechar }: Props) {
             Zerar
           </Botao>
           <Botao onClick={aoFechar}>Cancelar</Botao>
-          <Botao variante="primario" onClick={salvar}>
+          <Botao variante="primario" type="submit" form="form-ajustes">
             Aplicar
           </Botao>
         </>
       }
     >
       <form
+        id="form-ajustes"
         className="grid gap-5"
         onSubmit={(e) => {
           e.preventDefault()

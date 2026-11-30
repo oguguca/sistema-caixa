@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes, ReactNode } from 'react'
+import { useEffect, useState, type InputHTMLAttributes, type ReactNode } from 'react'
 import { formatarValor } from '../utils/dinheiro'
 
 export const classeCampo =
@@ -54,24 +54,34 @@ type PropsNumero = Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChan
   casas?: number
 }
 
-/** Campo numérico com vírgula decimal (ex.: percentual ou quantidade). */
+/** Campo numérico com vírgula decimal (ex.: percentual ou quantidade). Atualiza o valor a cada tecla. */
 export function CampoNumero({ valor, aoMudar, sufixo, casas = 2, className = '', ...props }: PropsNumero) {
+  const formatar = (n: number) => (Number.isFinite(n) ? String(n).replace('.', ',') : '')
+  const [texto, setTexto] = useState(() => formatar(valor))
+  const [focado, setFocado] = useState(false)
+
+  // Fora de foco, o texto acompanha o valor vindo de fora (ex.: botão "Zerar").
+  useEffect(() => {
+    if (!focado) setTexto(formatar(valor))
+  }, [valor, focado])
+
   return (
     <div className="relative">
       <input
         inputMode="decimal"
         autoComplete="off"
-        defaultValue={Number.isFinite(valor) ? String(valor).replace('.', ',') : ''}
-        key={valor}
-        onBlur={(e) => {
-          const numero = Number(e.target.value.replace(/\s/g, '').replace(',', '.'))
+        value={texto}
+        onChange={(e) => {
+          const novo = e.target.value.replace(/[^\d,.]/g, '')
+          setTexto(novo)
+          const numero = novo === '' ? 0 : Number(novo.replace(',', '.'))
           if (Number.isFinite(numero)) aoMudar(Number(numero.toFixed(casas)))
-          else e.target.value = String(valor).replace('.', ',')
         }}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') (e.target as HTMLInputElement).blur()
+        onFocus={(e) => {
+          setFocado(true)
+          e.target.select()
         }}
-        onFocus={(e) => e.target.select()}
+        onBlur={() => setFocado(false)}
         className={`${classeCampo} num text-right ${sufixo ? 'pr-9' : ''} ${className}`}
         {...props}
       />
