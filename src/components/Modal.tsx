@@ -17,7 +17,14 @@ export function Modal({ aberto, aoFechar, titulo, children, rodape, largura = 'm
   useEffect(() => {
     const dialogo = ref.current
     if (!dialogo) return
-    if (aberto && !dialogo.open) dialogo.showModal()
+    if (aberto && !dialogo.open) {
+      dialogo.showModal()
+      // showModal() foca o primeiro botão (o X). Preferimos o elemento marcado ou o primeiro campo.
+      const alvo =
+        dialogo.querySelector<HTMLElement>('[data-autofocus]') ??
+        dialogo.querySelector<HTMLElement>('input:not([type=hidden]):not([type=checkbox]), select, textarea')
+      alvo?.focus()
+    }
     if (!aberto && dialogo.open) dialogo.close()
   }, [aberto])
 

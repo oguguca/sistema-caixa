@@ -39,7 +39,7 @@ export function ConfirmacaoProvider({ children }: { children: ReactNode }) {
         rodape={
           <>
             <Botao onClick={() => responder(false)}>{pedido?.cancelar ?? 'Voltar'}</Botao>
-            <Botao variante={pedido?.perigo ? 'perigo' : 'primario'} autoFocus onClick={() => responder(true)}>
+            <Botao variante={pedido?.perigo ? 'perigo' : 'primario'} data-autofocus onClick={() => responder(true)}>
               {pedido?.confirmar ?? 'Confirmar'}
             </Botao>
           </>
