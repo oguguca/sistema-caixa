@@ -1,5 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { ArrowDownUp, Plus, Search, Tags } from 'lucide-react'
+import { ArrowDownUp, Plus, Search, Sparkles, Tags } from 'lucide-react'
+import { useAvisar } from '../components/Avisos'
 import { Botao } from '../components/Botao'
 import { Cabecalho } from '../components/Cabecalho'
 import { classeCampo } from '../components/Campo'
@@ -7,6 +8,7 @@ import { FormProduto } from '../components/produtos/FormProduto'
 import { GerenciarCategorias } from '../components/produtos/GerenciarCategorias'
 import { ImportarExportar } from '../components/produtos/ImportarExportar'
 import { useCategorias, useProdutos } from '../db/produtos'
+import { carregarExemplos } from '../db/seed'
 import type { Produto } from '../db/tipos'
 import { corDoProduto } from '../utils/cores'
 import { formatarMoeda } from '../utils/dinheiro'
@@ -19,6 +21,13 @@ export default function Produtos() {
   const [filtro, setFiltro] = useState<number | null>(null)
   const [editando, setEditando] = useState<Produto | 'novo' | null>(null)
   const [modal, setModal] = useState<'categorias' | 'arquivo' | null>(null)
+
+  const avisar = useAvisar()
+
+  const carregar = async () => {
+    const { criados } = await carregarExemplos()
+    avisar(`${criados} produtos de exemplo carregados`)
+  }
 
   const mapaCategorias = useMemo(() => new Map(categorias.map((c) => [c.id!, c])), [categorias])
 
@@ -74,6 +83,9 @@ export default function Produtos() {
           <div className="rounded-2xl border border-dashed border-borda p-8 text-center text-suave">
             <p className="text-lg">Nenhum produto cadastrado ainda.</p>
             <p>Cadastre o primeiro em "Novo produto" ou importe uma planilha.</p>
+            <Botao className="mt-4" onClick={carregar}>
+              <Sparkles size={20} /> Carregar produtos de exemplo
+            </Botao>
           </div>
         ) : visiveis.length === 0 ? (
           <p className="p-6 text-center text-suave">Nenhum produto encontrado.</p>
