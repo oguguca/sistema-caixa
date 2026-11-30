@@ -2,7 +2,7 @@ import type { LinhaProduto } from '../db/tipos'
 import { formatarValor, lerMoeda } from './dinheiro'
 import { normalizar } from './texto'
 
-const CABECALHO = ['nome', 'categoria', 'preco', 'custo', 'codigo', 'ativo'] as const
+const CABECALHO = ['nome', 'categoria', 'grupo', 'preco', 'custo', 'codigo', 'ativo'] as const
 
 export function escapar(valor: string, separador = ';'): string {
   if (valor.includes(separador) || valor.includes('"') || valor.includes('\n')) {
@@ -21,6 +21,7 @@ export function produtosParaCsv(linhas: LinhaProduto[]): string {
     [
       l.nome,
       l.categoria,
+      l.grupo ?? '',
       formatarValor(l.preco),
       formatarValor(l.custo),
       l.codigo ?? '',
@@ -99,6 +100,7 @@ export function csvParaProdutos(texto: string): ResultadoLeitura {
     return { linhas, erros: ['O cabeçalho precisa ter pelo menos as colunas "nome" e "preco".'] }
   }
   const iCategoria = indice('categoria')
+  const iGrupo = indice('grupo')
   const iCusto = indice('custo')
   const iCodigo = indice('codigo')
   const iAtivo = indice('ativo')
@@ -127,6 +129,7 @@ export function csvParaProdutos(texto: string): ResultadoLeitura {
     linhas.push({
       nome,
       categoria: valor(iCategoria) || 'Sem categoria',
+      grupo: iGrupo >= 0 ? valor(iGrupo) : undefined,
       preco,
       custo,
       codigo: codigo || undefined,

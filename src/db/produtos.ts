@@ -55,7 +55,7 @@ export async function salvarProduto(produto: Produto): Promise<number> {
       throw new Error(`O código "${codigo}" já é usado por "${repetido.nome}".`)
     }
   }
-  const dados = { ...produto, nome: produto.nome.trim(), codigo }
+  const dados = { ...produto, nome: produto.nome.trim(), codigo, grupo: produto.grupo?.trim() || undefined }
   if (dados.id) {
     await db.produtos.put(dados)
     return dados.id
@@ -78,6 +78,7 @@ export async function exportarProdutos(): Promise<LinhaProduto[]> {
     .map((p) => ({
       nome: p.nome,
       categoria: nomes.get(p.categoriaId) ?? 'Sem categoria',
+      grupo: p.grupo ?? '',
       preco: p.preco,
       custo: p.custo,
       codigo: p.codigo,
@@ -116,6 +117,7 @@ export async function importarProdutos(linhas: LinhaProduto[]): Promise<{ criado
       const dados = {
         nome: linha.nome.trim(),
         categoriaId,
+        grupo: linha.grupo === undefined ? existente?.grupo : linha.grupo.trim() || undefined,
         preco: linha.preco,
         custo: linha.custo,
         codigo,
@@ -153,6 +155,7 @@ export function lerJsonProdutos(texto: string): LinhaProduto[] {
     return {
       nome: p.nome,
       categoria: typeof p.categoria === 'string' && p.categoria.trim() ? p.categoria : 'Sem categoria',
+      grupo: typeof p.grupo === 'string' ? p.grupo : undefined,
       preco: p.preco!,
       custo: Number.isInteger(p.custo) && p.custo! >= 0 ? p.custo! : 0,
       codigo: typeof p.codigo === 'string' ? p.codigo : undefined,

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
-import { criarCategoria, excluirProduto, salvarProduto } from '../../db/produtos'
+import { criarCategoria, excluirProduto, salvarProduto, useProdutos } from '../../db/produtos'
+import { normalizar } from '../../utils/texto'
 import type { Categoria, Produto } from '../../db/tipos'
 import { Botao } from '../Botao'
 import { CampoMoeda, CampoTexto, classeCampo, Rotulo } from '../Campo'
@@ -25,6 +26,7 @@ export function FormProduto({ produto, categorias, categoriaInicial, aoFechar }:
     produto?.categoriaId ?? categoriaInicial ?? categorias[0]?.id ?? '',
   )
   const [novaCategoria, setNovaCategoria] = useState<string | null>(categorias.length === 0 ? '' : null)
+  const [grupo, setGrupo] = useState(produto?.grupo ?? '')
   const [preco, setPreco] = useState(produto?.preco ?? 0)
   const [custo, setCusto] = useState(produto?.custo ?? 0)
   const [codigo, setCodigo] = useState(produto?.codigo ?? '')
@@ -32,6 +34,16 @@ export function FormProduto({ produto, categorias, categoriaInicial, aoFechar }:
   const [ativo, setAtivo] = useState(produto?.ativo ?? true)
   const [erro, setErro] = useState('')
   const [salvando, setSalvando] = useState(false)
+
+  // Grupos já usados na categoria escolhida, para escolher com um toque.
+  const todos = useProdutos()
+  const gruposExistentes = [
+    ...new Map(
+      todos
+        .filter((p) => p.categoriaId === categoriaId && p.grupo)
+        .map((p) => [normalizar(p.grupo!), p.grupo!] as const),
+    ).values(),
+  ].sort((a, b) => a.localeCompare(b))
 
   const salvar = async (e: FormEvent) => {
     e.preventDefault()
@@ -47,6 +59,7 @@ export function FormProduto({ produto, categorias, categoriaInicial, aoFechar }:
         ...(produto ?? { criadoEm: Date.now() }),
         nome,
         categoriaId: idCategoria,
+        grupo,
         preco,
         custo,
         codigo,
@@ -136,6 +149,24 @@ export function FormProduto({ produto, categorias, categoriaInicial, aoFechar }:
             </div>
           )}
         </Rotulo>
+
+        <Rotulo texto="Grupo dentro da categoria (opcional)" dica="Separa no caixa. Ex.: Lata, Long neck, 600ml, Litrão, 2 litros.">
+          <CampoTexto value={grupo} onChange={(e) => setGrupo(e.target.value)} placeholder="Ex.: Long neck" />
+        </Rotulo>
+        {gruposExistentes.length > 0 && (
+          <div className="-mt-2 flex flex-wrap gap-2">
+            {gruposExistentes.map((g) => (
+              <Botao
+                key={g}
+                tamanho="sm"
+                variante={normalizar(g) === normalizar(grupo) ? 'primario' : 'secundario'}
+                onClick={() => setGrupo(normalizar(g) === normalizar(grupo) ? '' : g)}
+              >
+                {g}
+              </Botao>
+            ))}
+          </div>
+        )}
 
         <div className="grid grid-cols-2 gap-3">
           <Rotulo texto="Preço de venda">

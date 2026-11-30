@@ -64,7 +64,7 @@ export function ImportarExportar({ aoFechar }: { aoFechar: () => void }) {
           <h3 className="font-bold">Importar</h3>
           <p className="text-suave">
             Aceita o CSV ou JSON exportado aqui. Na planilha, as colunas são:{' '}
-            <code className="rounded bg-superficie-2 px-1">nome; categoria; preco; custo; codigo; ativo</code>. Produtos com
+            <code className="rounded bg-superficie-2 px-1">nome; categoria; grupo; preco; custo; codigo; ativo</code>. Produtos com
             o mesmo código (ou nome) são atualizados; os outros são criados.
           </p>
           <input

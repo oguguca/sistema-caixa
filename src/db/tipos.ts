@@ -9,12 +9,16 @@ export interface Categoria {
   nome: string
   ordem: number
   cor?: string
+  /** Ordem dos grupos no caixa (ex.: ["Lata", "Long neck", "600ml", "Litrão"]). */
+  ordemGrupos?: string[]
 }
 
 export interface Produto {
   id?: number
   nome: string
   categoriaId: number
+  /** Subdivisão dentro da categoria no caixa (ex.: "Lata", "Long neck", "600ml"). */
+  grupo?: string
   /** Preço de venda em centavos. */
   preco: number
   /** Custo unitário em centavos. */
@@ -31,6 +35,8 @@ export interface Produto {
 export interface LinhaProduto {
   nome: string
   categoria: string
+  /** undefined = não informado (mantém o atual); '' = sem grupo. */
+  grupo?: string
   preco: number
   custo: number
   codigo?: string

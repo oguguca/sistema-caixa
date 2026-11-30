@@ -4,11 +4,11 @@ import { importarProdutos } from './produtos'
 import type { LinhaProduto } from './tipos'
 
 /** Categorias de exemplo com a cor padrão dos botões. */
-const CATEGORIAS: { nome: string; cor: string }[] = [
-  { nome: 'Cervejas', cor: '#b45309' },
+const CATEGORIAS: { nome: string; cor: string; ordemGrupos?: string[] }[] = [
+  { nome: 'Cervejas', cor: '#b45309', ordemGrupos: ['Lata', 'Long neck', '600ml', 'Litrão'] },
   { nome: 'Destilados', cor: '#7c2d12' },
   { nome: 'Drinks', cor: '#be185d' },
-  { nome: 'Refrigerantes', cor: '#b91c1c' },
+  { nome: 'Refrigerantes', cor: '#b91c1c', ordemGrupos: ['Lata', '600ml', '2 litros'] },
   { nome: 'Águas e Sucos', cor: '#0e7490' },
   { nome: 'Energéticos', cor: '#4d7c0f' },
   { nome: 'Porções', cor: '#7e22ce' },
@@ -17,17 +17,19 @@ const CATEGORIAS: { nome: string; cor: string }[] = [
   { nome: 'Outros', cor: '#15803d' },
 ]
 
-// [nome, preço, custo, código] em centavos.
-const PRODUTOS: Record<string, [string, number, number, string][]> = {
+// [nome, preço, custo, código, grupo?] em centavos.
+const PRODUTOS: Record<string, [string, number, number, string, string?][]> = {
   Cervejas: [
-    ['Brahma lata 350ml', 600, 380, '101'],
-    ['Skol lata 350ml', 600, 370, '102'],
-    ['Amstel lata 350ml', 700, 420, '103'],
-    ['Heineken long neck', 1200, 650, '104'],
-    ['Budweiser long neck', 1000, 550, '105'],
-    ['Corona long neck', 1200, 680, '106'],
-    ['Original 600ml', 1400, 850, '107'],
-    ['Spaten 600ml', 1500, 900, '108'],
+    ['Brahma lata 350ml', 600, 380, '101', 'Lata'],
+    ['Skol lata 350ml', 600, 370, '102', 'Lata'],
+    ['Amstel lata 350ml', 700, 420, '103', 'Lata'],
+    ['Heineken long neck', 1200, 650, '104', 'Long neck'],
+    ['Budweiser long neck', 1000, 550, '105', 'Long neck'],
+    ['Corona long neck', 1200, 680, '106', 'Long neck'],
+    ['Original 600ml', 1400, 850, '107', '600ml'],
+    ['Spaten 600ml', 1500, 900, '108', '600ml'],
+    ['Brahma litrão', 1300, 800, '109', 'Litrão'],
+    ['Skol litrão', 1200, 750, '110', 'Litrão'],
   ],
   Destilados: [
     ['Dose de cachaça', 500, 150, '201'],
@@ -42,10 +44,11 @@ const PRODUTOS: Record<string, [string, number, number, string][]> = {
     ['Gin tônica', 2800, 900, '303'],
   ],
   Refrigerantes: [
-    ['Coca-Cola lata 350ml', 600, 320, '401'],
-    ['Guaraná lata 350ml', 550, 280, '402'],
-    ['Refrigerante 600ml', 800, 450, '403'],
-    ['Coca-Cola 2L', 1400, 850, '404'],
+    ['Coca-Cola lata 350ml', 600, 320, '401', 'Lata'],
+    ['Guaraná lata 350ml', 550, 280, '402', 'Lata'],
+    ['Refrigerante 600ml', 800, 450, '403', '600ml'],
+    ['Coca-Cola 2L', 1400, 850, '404', '2 litros'],
+    ['Guaraná 2L', 1200, 700, '405', '2 litros'],
   ],
   'Águas e Sucos': [
     ['Água sem gás 500ml', 400, 120, '501'],
@@ -81,9 +84,10 @@ const PRODUTOS: Record<string, [string, number, number, string][]> = {
 
 export function linhasDeExemplo(): LinhaProduto[] {
   return CATEGORIAS.flatMap(({ nome: categoria }) =>
-    (PRODUTOS[categoria] ?? []).map(([nome, preco, custo, codigo]) => ({
+    (PRODUTOS[categoria] ?? []).map(([nome, preco, custo, codigo, grupo]) => ({
       nome,
       categoria,
+      grupo,
       preco,
       custo,
       codigo,
@@ -101,7 +105,11 @@ export async function carregarExemplos() {
   const categorias = await db.categorias.toArray()
   for (const exemplo of CATEGORIAS) {
     const categoria = categorias.find((c) => normalizar(c.nome) === normalizar(exemplo.nome))
-    if (categoria && !categoria.cor) await db.categorias.update(categoria.id!, { cor: exemplo.cor })
+    if (!categoria) continue
+    if (!categoria.cor) await db.categorias.update(categoria.id!, { cor: exemplo.cor })
+    if (exemplo.ordemGrupos && !categoria.ordemGrupos) {
+      await db.categorias.update(categoria.id!, { ordemGrupos: exemplo.ordemGrupos })
+    }
   }
   return resultado
 }

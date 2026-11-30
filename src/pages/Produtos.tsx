@@ -34,7 +34,7 @@ export default function Produtos() {
   const visiveis = useMemo(() => {
     return produtos
       .filter((p) => filtro === null || p.categoriaId === filtro)
-      .filter((p) => !busca || combinaBusca(`${p.nome} ${p.codigo ?? ''}`, busca))
+      .filter((p) => !busca || combinaBusca(`${p.nome} ${p.codigo ?? ''} ${p.grupo ?? ''}`, busca))
       .sort(
         (a, b) =>
           (mapaCategorias.get(a.categoriaId)?.ordem ?? 0) - (mapaCategorias.get(b.categoriaId)?.ordem ?? 0) ||
@@ -110,6 +110,7 @@ export default function Produtos() {
                       <span className="block truncate text-lg font-semibold">{p.nome}</span>
                       <span className="block truncate text-sm text-suave">
                         {categoria?.nome ?? 'Sem categoria'}
+                        {p.grupo && ` › ${p.grupo}`}
                         {p.codigo && ` · cód. ${p.codigo}`}
                         {!p.ativo && ' · inativo'}
                       </span>

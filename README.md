@@ -37,7 +37,8 @@ Frente de caixa e fechamento de caixa para pequenos comércios: adega, bar, rest
 
 **Produtos**
 - Cadastro com categoria, preço, custo, código e cor do botão.
-- Categorias editáveis e reordenáveis.
+- Grupo opcional dentro da categoria (ex.: Cervejas → Lata, Long neck, 600ml, Litrão), mostrado separado no caixa.
+- Categorias editáveis e reordenáveis, com a ordem dos grupos definida pelo dono.
 - Importação e exportação em planilha (CSV) ou JSON.
 - Produtos de exemplo de adega/bar para testar.
 
@@ -106,11 +107,11 @@ Os dados ficam guardados **no navegador de cada aparelho** (IndexedDB). Isso sig
 Em **Produtos → Importar/exportar**, a planilha CSV usa `;` como separador (abre direto no Excel) com as colunas:
 
 ```
-nome;categoria;preco;custo;codigo;ativo
-Brahma lata 350ml;Cervejas;6,00;3,80;101;sim
+nome;categoria;grupo;preco;custo;codigo;ativo
+Brahma lata 350ml;Cervejas;Lata;6,00;3,80;101;sim
 ```
 
-Apenas `nome` e `preco` são obrigatórios. Produtos com o mesmo código (ou, sem código, o mesmo nome) são atualizados; os demais são criados.
+Apenas `nome` e `preco` são obrigatórios. Se a coluna `grupo` não existir na planilha, o grupo atual do produto é mantido. Produtos com o mesmo código (ou, sem código, o mesmo nome) são atualizados; os demais são criados.
 
 ## Estrutura do projeto
 

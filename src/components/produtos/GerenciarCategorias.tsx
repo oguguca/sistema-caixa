@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { ChevronDown, ChevronUp, Plus, Trash2 } from 'lucide-react'
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Plus, Trash2 } from 'lucide-react'
 import { atualizarCategoria, criarCategoria, excluirCategoria, moverCategoria } from '../../db/produtos'
 import type { Categoria, Produto } from '../../db/tipos'
+import { agruparProdutos } from '../../utils/agrupar'
 import { useAvisar } from '../Avisos'
 import { Botao } from '../Botao'
 import { CampoTexto } from '../Campo'
@@ -21,6 +22,22 @@ export function GerenciarCategorias({ categorias, produtos, aoFechar }: Props) {
   const [nova, setNova] = useState('')
 
   const contagem = (id?: number) => produtos.filter((p) => p.categoriaId === id).length
+
+  /** Grupos da categoria na ordem em que aparecem no caixa. */
+  const gruposDe = (c: Categoria) =>
+    agruparProdutos(
+      produtos.filter((p) => p.categoriaId === c.id && p.grupo?.trim()),
+      [c],
+      false,
+    ).map((s) => s.titulo)
+
+  const moverGrupo = (c: Categoria, grupos: string[], i: number, direcao: -1 | 1) => {
+    const j = i + direcao
+    if (j < 0 || j >= grupos.length) return
+    const nova = [...grupos]
+    ;[nova[i], nova[j]] = [nova[j], nova[i]]
+    atualizarCategoria(c.id!, { ordemGrupos: nova })
+  }
 
   const adicionar = async () => {
     if (!nova.trim()) return
@@ -88,6 +105,38 @@ export function GerenciarCategorias({ categorias, produtos, aoFechar }: Props) {
               </Botao>
             </div>
             <SeletorCor tamanho="sm" valor={c.cor} aoMudar={(cor) => atualizarCategoria(c.id!, { cor })} rotuloSemCor="Sem cor" />
+            {(() => {
+              const grupos = gruposDe(c)
+              if (grupos.length < 2) return null
+              return (
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-sm text-suave">Ordem no caixa:</span>
+                  {grupos.map((g, j) => (
+                    <span key={g} className="flex items-center rounded-xl border border-borda bg-fundo">
+                      <button
+                        type="button"
+                        aria-label={`Mover ${g} para a esquerda`}
+                        disabled={j === 0}
+                        onClick={() => moverGrupo(c, grupos, j, -1)}
+                        className="flex h-9 w-8 items-center justify-center text-suave disabled:opacity-20"
+                      >
+                        <ChevronLeft size={18} />
+                      </button>
+                      <span className="px-1 text-sm font-semibold">{g}</span>
+                      <button
+                        type="button"
+                        aria-label={`Mover ${g} para a direita`}
+                        disabled={j === grupos.length - 1}
+                        onClick={() => moverGrupo(c, grupos, j, 1)}
+                        className="flex h-9 w-8 items-center justify-center text-suave disabled:opacity-20"
+                      >
+                        <ChevronRight size={18} />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              )
+            })()}
           </li>
         ))}
       </ul>

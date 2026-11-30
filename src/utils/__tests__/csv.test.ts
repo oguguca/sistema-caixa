@@ -12,7 +12,10 @@ describe('CSV de produtos', () => {
     const csv = produtosParaCsv(exemplo)
     const { linhas, erros } = csvParaProdutos(csv)
     expect(erros).toEqual([])
-    expect(linhas).toEqual([exemplo[0], { ...exemplo[1], codigo: undefined }])
+    expect(linhas).toEqual([
+      { ...exemplo[0], grupo: '' },
+      { ...exemplo[1], grupo: '', codigo: undefined },
+    ])
   })
 
   it('aceita separador vírgula e cabeçalho com acento', () => {
@@ -25,6 +28,11 @@ describe('CSV de produtos', () => {
   it('usa "Sem categoria" e custo zero quando faltam colunas', () => {
     const { linhas } = csvParaProdutos('nome;preco\nGelo;5\n')
     expect(linhas[0]).toMatchObject({ categoria: 'Sem categoria', preco: 500, custo: 0 })
+  })
+
+  it('lê a coluna grupo; sem a coluna, grupo fica indefinido', () => {
+    expect(csvParaProdutos('nome;categoria;grupo;preco\nSkol;Cervejas;Lata;6\n').linhas[0].grupo).toBe('Lata')
+    expect(csvParaProdutos('nome;preco\nGelo;5\n').linhas[0].grupo).toBeUndefined()
   })
 
   it('reporta linhas inválidas com o número da linha', () => {

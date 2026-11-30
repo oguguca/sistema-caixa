@@ -3,6 +3,7 @@ import { Search, X } from 'lucide-react'
 import type { Categoria, Produto } from '../../db/tipos'
 import { corDoProduto } from '../../utils/cores'
 import { formatarMoeda } from '../../utils/dinheiro'
+import { agruparProdutos } from '../../utils/agrupar'
 import { combinaBusca, normalizar } from '../../utils/texto'
 import { classeCampo } from '../Campo'
 
@@ -38,6 +39,12 @@ export function GradeProdutos({ produtos, categorias, quantidades, aoTocar, refB
         a.nome.localeCompare(b.nome),
     )
   }, [ativos, busca, aba, mapaCategorias])
+
+  // Na busca, lista corrida; nas abas, separado por grupo (Lata, Long neck, 600ml...).
+  const secoes = useMemo(
+    () => (busca ? [{ chave: 'busca', titulo: '', produtos: visiveis }] : agruparProdutos(visiveis, categorias, aba === TODOS)),
+    [busca, visiveis, categorias, aba],
+  )
 
   /** Enter na busca: lança o produto com código exato, ou o único resultado. */
   const lancarPelaBusca = () => {
@@ -112,8 +119,17 @@ export function GradeProdutos({ produtos, categorias, quantidades, aoTocar, refB
         ) : visiveis.length === 0 ? (
           <p className="p-6 text-center text-suave">Nada encontrado para "{busca}".</p>
         ) : (
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-3">
-            {visiveis.map((p) => {
+          <div className="grid gap-4">
+            {secoes.map((secao) => (
+              <section key={secao.chave} className="grid gap-2">
+                {secao.titulo && (
+                  <h3 className="flex items-center gap-2 text-sm font-bold tracking-wide text-suave uppercase">
+                    {secao.titulo}
+                    <span className="h-px flex-1 bg-borda" />
+                  </h3>
+                )}
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-3">
+                  {secao.produtos.map((p) => {
               const qtd = quantidades.get(p.id!) ?? 0
               return (
                 <button
@@ -133,6 +149,9 @@ export function GradeProdutos({ produtos, categorias, quantidades, aoTocar, refB
                 </button>
               )
             })}
+                </div>
+              </section>
+            ))}
           </div>
         )}
       </div>
