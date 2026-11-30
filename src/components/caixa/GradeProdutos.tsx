@@ -1,0 +1,156 @@
+import { useMemo, useState, type RefObject } from 'react'
+import { Search, X } from 'lucide-react'
+import type { Categoria, Produto } from '../../db/tipos'
+import { corDoProduto } from '../../utils/cores'
+import { formatarMoeda } from '../../utils/dinheiro'
+import { combinaBusca, normalizar } from '../../utils/texto'
+import { classeCampo } from '../Campo'
+
+interface Props {
+  produtos: Produto[]
+  categorias: Categoria[]
+  /** Quantidade de cada produto na comanda ativa (para o selo no botão). */
+  quantidades: Map<number, number>
+  aoTocar: (produto: Produto) => void
+  refBusca?: RefObject<HTMLInputElement | null>
+}
+
+const TODOS = -1
+
+export function GradeProdutos({ produtos, categorias, quantidades, aoTocar, refBusca }: Props) {
+  const [busca, setBusca] = useState('')
+  const [aba, setAba] = useState<number>(TODOS)
+
+  const ativos = useMemo(() => produtos.filter((p) => p.ativo), [produtos])
+  const mapaCategorias = useMemo(() => new Map(categorias.map((c) => [c.id!, c])), [categorias])
+  const abas = useMemo(
+    () => categorias.filter((c) => ativos.some((p) => p.categoriaId === c.id)),
+    [categorias, ativos],
+  )
+
+  const visiveis = useMemo(() => {
+    const lista = busca
+      ? ativos.filter((p) => combinaBusca(`${p.nome} ${p.codigo ?? ''}`, busca))
+      : ativos.filter((p) => aba === TODOS || p.categoriaId === aba)
+    return lista.sort(
+      (a, b) =>
+        (mapaCategorias.get(a.categoriaId)?.ordem ?? 0) - (mapaCategorias.get(b.categoriaId)?.ordem ?? 0) ||
+        a.nome.localeCompare(b.nome),
+    )
+  }, [ativos, busca, aba, mapaCategorias])
+
+  /** Enter na busca: lança o produto com código exato, ou o único resultado. */
+  const lancarPelaBusca = () => {
+    const termo = normalizar(busca)
+    const porCodigo = ativos.find((p) => p.codigo && normalizar(p.codigo) === termo)
+    const produto = porCodigo ?? (visiveis.length === 1 ? visiveis[0] : undefined)
+    if (produto) {
+      aoTocar(produto)
+      setBusca('')
+    }
+  }
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="grid gap-2 px-3 pt-3 md:px-4">
+        <div className="relative">
+          <Search className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-suave" size={20} />
+          <input
+            ref={refBusca}
+            type="search"
+            value={busca}
+            onChange={(e) => setBusca(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') lancarPelaBusca()
+              if (e.key === 'Escape' && busca) {
+                e.stopPropagation()
+                setBusca('')
+              }
+            }}
+            placeholder="Buscar produto ou código  ( / )"
+            className={`${classeCampo} pr-11 pl-10`}
+            enterKeyHint="go"
+          />
+          {busca && (
+            <button
+              type="button"
+              aria-label="Limpar busca"
+              onClick={() => setBusca('')}
+              className="absolute top-1/2 right-1 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-suave"
+            >
+              <X size={20} />
+            </button>
+          )}
+        </div>
+
+        {!busca && (
+          <div className="flex gap-2 overflow-x-auto pb-1">
+            <Aba ativa={aba === TODOS} onClick={() => setAba(TODOS)}>
+              Todos
+            </Aba>
+            {abas.map((c) => (
+              <Aba key={c.id} ativa={aba === c.id} cor={c.cor} onClick={() => setAba(c.id!)}>
+                {c.nome}
+              </Aba>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="min-h-0 flex-1 overflow-y-auto p-3 md:p-4">
+        {ativos.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-borda p-8 text-center text-suave">
+            <p className="text-lg">Nenhum produto ativo.</p>
+            <p>
+              Cadastre produtos na tela{' '}
+              <a href="#/produtos" className="font-semibold text-destaque underline">
+                Produtos
+              </a>
+              .
+            </p>
+          </div>
+        ) : visiveis.length === 0 ? (
+          <p className="p-6 text-center text-suave">Nada encontrado para "{busca}".</p>
+        ) : (
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-3">
+            {visiveis.map((p) => {
+              const qtd = quantidades.get(p.id!) ?? 0
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => aoTocar(p)}
+                  className="relative flex min-h-26 flex-col justify-between gap-2 rounded-2xl p-3 text-left text-white shadow-md transition-transform select-none active:scale-95"
+                  style={{ backgroundColor: corDoProduto(p.cor, mapaCategorias.get(p.categoriaId)?.cor) }}
+                >
+                  <span className="line-clamp-3 text-base leading-tight font-bold">{p.nome}</span>
+                  <span className="num text-lg font-extrabold">{formatarMoeda(p.preco)}</span>
+                  {qtd > 0 && (
+                    <span className="num absolute -top-2 -right-2 flex h-8 min-w-8 items-center justify-center rounded-full bg-white px-2 text-base font-black text-gray-900 shadow-lg ring-2 ring-black/20">
+                      {qtd}
+                    </span>
+                  )}
+                </button>
+              )
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function Aba({ ativa, cor, onClick, children }: { ativa: boolean; cor?: string; onClick: () => void; children: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`min-h-12 shrink-0 rounded-xl border-2 px-4 text-base font-bold whitespace-nowrap ${
+        ativa ? 'border-transparent bg-destaque text-destaque-texto' : 'border-borda bg-superficie text-texto'
+      }`}
+      style={!ativa && cor ? { borderBottomColor: cor } : undefined}
+    >
+      {children}
+    </button>
+  )
+}
