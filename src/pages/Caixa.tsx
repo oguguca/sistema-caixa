@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { GradeProdutos } from '../components/caixa/GradeProdutos'
 import { PainelComanda } from '../components/caixa/PainelComanda'
+import { SeletorComandas } from '../components/caixa/SeletorComandas'
 import { criarComanda, lancarProduto, useComandas } from '../db/comandas'
 import { useCategorias, useProdutos } from '../db/produtos'
 import type { Produto } from '../db/tipos'
@@ -74,7 +75,7 @@ export default function Caixa() {
         <PainelComanda
           comanda={ativa}
           totais={totais}
-          topo={<h2 className="truncate px-2 text-xl font-bold">{ativa?.identificacao ?? 'Nova comanda'}</h2>}
+          topo={<SeletorComandas comandas={comandas ?? []} ativa={ativa} aoSelecionar={setAtivaId} />}
           aoVoltar={() => setPainelAberto(false)}
         />
       </aside>
