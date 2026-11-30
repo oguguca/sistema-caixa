@@ -1,0 +1,197 @@
+import { useState, type ReactNode } from 'react'
+import { Banknote, CreditCard, QrCode, Wallet, X } from 'lucide-react'
+import type { Comanda, FormaPagamento, Venda } from '../../db/tipos'
+import { finalizarVenda } from '../../db/vendas'
+import type { Totais } from '../../utils/comanda'
+import { formatarMoeda } from '../../utils/dinheiro'
+import { CEDULAS, FORMAS, resolverPagamento, ROTULO_FORMA, type EntradaPagamento } from '../../utils/pagamento'
+import { Botao } from '../Botao'
+import { CampoMoeda } from '../Campo'
+import { Modal } from '../Modal'
+
+const ICONES: Record<FormaPagamento, ReactNode> = {
+  dinheiro: <Banknote size={24} />,
+  pix: <QrCode size={24} />,
+  debito: <CreditCard size={24} />,
+  credito: <Wallet size={24} />,
+}
+
+interface Props {
+  comanda: Comanda
+  totais: Totais
+  aoFechar: () => void
+  aoConcluir: (venda: Venda) => void
+  /** Conteúdo extra abaixo do total (ex.: divisão da conta). */
+  extra?: ReactNode
+}
+
+export function ModalPagamento({ comanda, totais, aoFechar, aoConcluir, extra }: Props) {
+  const total = totais.total
+  const [entradas, setEntradas] = useState<EntradaPagamento[]>([])
+  const [forma, setForma] = useState<FormaPagamento>('dinheiro')
+  const [valor, setValor] = useState(0)
+  const [erro, setErro] = useState('')
+  const [enviando, setEnviando] = useState(false)
+
+  const antes = resolverPagamento(total, entradas)
+  const restante = antes.falta
+  const atual = valor > 0 ? [{ forma, valor }] : []
+  const resultado = resolverPagamento(total, [...entradas, ...atual])
+  const ehDinheiro = forma === 'dinheiro'
+
+  const trocarForma = (nova: FormaPagamento) => {
+    setForma(nova)
+    // Pix/cartão já vem com o valor restante; dinheiro começa vazio para digitar o recebido.
+    setValor(nova === 'dinheiro' ? 0 : restante)
+    setErro('')
+  }
+
+  const adicionarParcial = () => {
+    if (valor <= 0) return
+    setEntradas([...entradas, { forma, valor }])
+    setValor(0)
+    setForma(forma === 'dinheiro' ? 'pix' : 'dinheiro')
+  }
+
+  const finalizar = async () => {
+    if (!resultado.completo || enviando) return
+    setEnviando(true)
+    setErro('')
+    try {
+      const venda = await finalizarVenda(comanda.id!, [...entradas, ...atual])
+      aoConcluir(venda)
+    } catch (falha) {
+      setErro((falha as Error).message)
+      setEnviando(false)
+    }
+  }
+
+  return (
+    <Modal
+      aberto
+      aoFechar={aoFechar}
+      titulo={`Cobrar · ${comanda.identificacao}`}
+      largura="max-w-xl"
+      rodape={
+        <>
+          {valor > 0 && resultado.falta > 0 && (
+            <Botao className="mr-auto" onClick={adicionarParcial}>
+              + Outra forma
+            </Botao>
+          )}
+          <Botao onClick={aoFechar}>Voltar</Botao>
+          <Botao
+            variante="sucesso"
+            tamanho="lg"
+            onClick={finalizar}
+            disabled={!resultado.completo || enviando}
+            className="min-w-44"
+          >
+            Finalizar <kbd className="rounded bg-black/20 px-1.5 text-sm">Enter</kbd>
+          </Botao>
+        </>
+      }
+    >
+      <form
+        className="grid gap-4"
+        onSubmit={(e) => {
+          e.preventDefault()
+          finalizar()
+        }}
+      >
+        <div className="flex items-end justify-between gap-3 rounded-2xl bg-fundo p-4">
+          <span className="text-lg font-semibold text-suave">Total</span>
+          <span className="num text-5xl font-black">{formatarMoeda(total)}</span>
+        </div>
+
+        {extra}
+
+        {entradas.length > 0 && (
+          <div className="grid gap-2 rounded-2xl border border-borda p-3">
+            {entradas.map((e, i) => (
+              <div key={i} className="flex items-center justify-between gap-2">
+                <span className="flex items-center gap-2 font-semibold">
+                  {ICONES[e.forma]} {ROTULO_FORMA[e.forma]}
+                </span>
+                <span className="flex items-center gap-1">
+                  <span className="num font-bold">{formatarMoeda(e.valor)}</span>
+                  <button
+                    type="button"
+                    aria-label="Remover pagamento"
+                    onClick={() => setEntradas(entradas.filter((_, j) => j !== i))}
+                    className="flex h-10 w-10 items-center justify-center rounded-lg text-suave hover:text-perigo"
+                  >
+                    <X size={18} />
+                  </button>
+                </span>
+              </div>
+            ))}
+            <div className="flex justify-between border-t border-borda pt-2 text-lg">
+              <span className="text-suave">Restante</span>
+              <span className="num font-bold">{formatarMoeda(restante)}</span>
+            </div>
+          </div>
+        )}
+
+        <div className="grid grid-cols-4 gap-2" role="radiogroup" aria-label="Forma de pagamento">
+          {FORMAS.map((f) => (
+            <button
+              key={f.forma}
+              type="button"
+              role="radio"
+              aria-checked={forma === f.forma}
+              onClick={() => trocarForma(f.forma)}
+              className={`flex min-h-18 flex-col items-center justify-center gap-1 rounded-2xl border-2 text-sm font-bold ${
+                forma === f.forma ? 'border-destaque bg-destaque/15 text-texto' : 'border-borda text-suave'
+              }`}
+            >
+              {ICONES[f.forma]}
+              {f.rotulo}
+            </button>
+          ))}
+        </div>
+
+        <label className="grid gap-1.5">
+          <span className="text-sm font-semibold text-suave">{ehDinheiro ? 'Valor recebido' : `Valor no ${ROTULO_FORMA[forma]}`}</span>
+          <CampoMoeda valor={valor} aoMudar={setValor} className="min-h-16 text-3xl font-bold" />
+        </label>
+
+        {ehDinheiro && (
+          <div className="grid grid-cols-4 gap-2 sm:grid-cols-5">
+            {CEDULAS.map((c) => (
+              <Botao key={c} tamanho="lg" onClick={() => setValor(valor + c)} className="num">
+                +{c / 100}
+              </Botao>
+            ))}
+            <Botao tamanho="lg" variante="primario" onClick={() => setValor(restante)}>
+              Exato
+            </Botao>
+            <Botao tamanho="lg" variante="fantasma" onClick={() => setValor(0)} disabled={valor === 0}>
+              Limpar
+            </Botao>
+          </div>
+        )}
+
+        {resultado.excedente > 0 ? (
+          <Destaque cor="perigo" rotulo="Acima do total" valor={resultado.excedente} />
+        ) : resultado.troco > 0 ? (
+          <Destaque cor="sucesso" rotulo="Troco" valor={resultado.troco} />
+        ) : resultado.falta > 0 && (valor > 0 || entradas.length > 0) ? (
+          <Destaque cor="perigo" rotulo="Falta" valor={resultado.falta} />
+        ) : null}
+
+        {erro && <p className="rounded-xl bg-red-600/15 px-3 py-2 font-semibold text-perigo">{erro}</p>}
+      </form>
+    </Modal>
+  )
+}
+
+function Destaque({ cor, rotulo, valor }: { cor: 'sucesso' | 'perigo'; rotulo: string; valor: number }) {
+  const classes = cor === 'sucesso' ? 'bg-green-600/15 text-sucesso' : 'bg-red-600/15 text-perigo'
+  return (
+    <div className={`flex items-center justify-between gap-3 rounded-2xl px-4 py-3 ${classes}`} aria-live="polite">
+      <span className="text-2xl font-bold uppercase">{rotulo}</span>
+      <span className="num text-5xl font-black">{formatarMoeda(valor)}</span>
+    </div>
+  )
+}
