@@ -4,6 +4,7 @@ import { Botao } from '../components/Botao'
 import { Cabecalho } from '../components/Cabecalho'
 import { CampoNumero, Rotulo } from '../components/Campo'
 import { Secao } from '../components/Secao'
+import { SecaoBackup } from '../components/SecaoBackup'
 import { salvarConfig, useConfig } from '../db/config'
 import { carregarExemplos } from '../db/seed'
 import { useTema } from '../hooks/useTema'
@@ -24,6 +25,8 @@ export default function Configuracoes() {
     <div className="pb-6">
       <Cabecalho titulo="Configurações" />
       <div className="grid max-w-3xl gap-4 px-4 md:px-6">
+        <SecaoBackup />
+
         <Secao titulo="Caixa">
           <div className="grid gap-3 sm:grid-cols-2">
             <Rotulo texto="Taxa de serviço" dica="Usada no botão “Serviço” da comanda.">
