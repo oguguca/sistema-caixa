@@ -27,6 +27,17 @@ export interface Produto {
   criadoEm: number
 }
 
+/** Produto no formato de importação/exportação (categoria pelo nome). */
+export interface LinhaProduto {
+  nome: string
+  categoria: string
+  preco: number
+  custo: number
+  codigo?: string
+  cor?: string
+  ativo: boolean
+}
+
 /** Desconto ou acréscimo: valor fixo em centavos ou percentual (ex.: 10 = 10%). */
 export interface Ajuste {
   tipo: 'valor' | 'percentual'
