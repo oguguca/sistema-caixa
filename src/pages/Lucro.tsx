@@ -2,15 +2,17 @@ import { useState } from 'react'
 import { Cabecalho } from '../components/Cabecalho'
 import { CalculadoraPreco, type EntradaCalculadora } from '../components/lucro/CalculadoraPreco'
 import { ListaCompras } from '../components/lucro/ListaCompras'
+import { RelatorioLucro } from '../components/lucro/RelatorioLucro'
 import { useCategorias, useProdutos } from '../db/produtos'
 import type { Compra } from '../db/tipos'
 import { totalUnidades } from '../utils/precificacao'
 
-type Aba = 'precificacao' | 'compras'
+type Aba = 'precificacao' | 'compras' | 'relatorio'
 
 const ABAS: { id: Aba; rotulo: string }[] = [
   { id: 'precificacao', rotulo: 'Precificação' },
   { id: 'compras', rotulo: 'Compras' },
+  { id: 'relatorio', rotulo: 'Lucro bruto' },
 ]
 
 export default function Lucro() {
@@ -57,6 +59,7 @@ export default function Lucro() {
           <CalculadoraPreco key={entrada.chave} produtos={produtos} categorias={categorias} inicial={entrada.dados} />
         )}
         {aba === 'compras' && <ListaCompras produtos={produtos} categorias={categorias} aoPrecificar={precificar} />}
+        {aba === 'relatorio' && <RelatorioLucro />}
       </div>
     </div>
   )
