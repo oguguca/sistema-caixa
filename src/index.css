@@ -64,3 +64,40 @@ body {
 .num {
   font-variant-numeric: tabular-nums;
 }
+
+/* Impressão: só o conteúdo, fundo branco, sem navegação. */
+@media print {
+  :root,
+  .dark {
+    --c-fundo: #fff;
+    --c-superficie: #fff;
+    --c-superficie-2: #f3f4f6;
+    --c-borda: #d1d5db;
+    --c-texto: #000;
+    --c-suave: #374151;
+    --c-destaque: #000;
+    --c-sucesso: #15803d;
+    --c-alerta: #92400e;
+    --c-perigo: #b91c1c;
+    color-scheme: light;
+  }
+  html,
+  body,
+  #root {
+    height: auto;
+  }
+  .layout-raiz {
+    display: block;
+    height: auto;
+  }
+  .layout-raiz > main {
+    overflow: visible;
+  }
+  nav,
+  .nao-imprimir {
+    display: none !important;
+  }
+  section {
+    break-inside: avoid;
+  }
+}

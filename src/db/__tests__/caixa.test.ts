@@ -28,3 +28,16 @@ describe('movimentos de caixa', () => {
     ])
   })
 })
+
+describe('fecharCaixa', () => {
+  it('grava contado, esperado e total, e libera abrir outro', async () => {
+    const { fecharCaixa } = await import('../caixa')
+    const caixaId = await abrirCaixa(10000)
+    await registrarMovimento('sangria', 2000)
+    await fecharCaixa(caixaId, 7900)
+    const caixa = await db.caixas.get(caixaId)
+    expect(caixa).toMatchObject({ status: 'fechado', valorContado: 7900, valorEsperado: 8000, totalVendido: 0 })
+    await expect(fecharCaixa(caixaId, 0)).rejects.toThrow(/não está aberto/)
+    await expect(abrirCaixa(0)).resolves.toBeTypeOf('number')
+  })
+})

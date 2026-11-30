@@ -4,7 +4,7 @@ import { normalizar } from './texto'
 
 const CABECALHO = ['nome', 'categoria', 'preco', 'custo', 'codigo', 'ativo'] as const
 
-function escapar(valor: string, separador: string): string {
+export function escapar(valor: string, separador = ';'): string {
   if (valor.includes(separador) || valor.includes('"') || valor.includes('\n')) {
     return `"${valor.replace(/"/g, '""')}"`
   }

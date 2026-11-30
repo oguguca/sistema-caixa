@@ -18,7 +18,7 @@ interface Props {
 
 export function Layout({ rota, navegar, children }: Props) {
   return (
-    <div className="flex h-full flex-col md:flex-row">
+    <div className="layout-raiz flex h-full flex-col md:flex-row">
       {/* Barra lateral (tablet/desktop) */}
       <nav className="hidden w-24 shrink-0 flex-col items-stretch gap-1 border-r border-borda bg-superficie p-2 md:flex">
         <div className="mb-3 flex h-14 items-center justify-center">

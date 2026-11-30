@@ -100,6 +100,8 @@ export interface Caixa {
   valorContado?: number
   /** Dinheiro esperado calculado no fechamento. */
   valorEsperado?: number
+  /** Total vendido, gravado no fechamento para listar o histórico rápido. */
+  totalVendido?: number
 }
 
 export interface Movimento {

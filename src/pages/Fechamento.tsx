@@ -1,19 +1,27 @@
 import { useState } from 'react'
-import { ArrowDownCircle, ArrowUpCircle, LockOpen, Trash2 } from 'lucide-react'
+import { ArrowDownCircle, ArrowUpCircle, ChevronRight, FileText, Lock, LockOpen, Trash2 } from 'lucide-react'
 import { Botao } from '../components/Botao'
 import { Cabecalho } from '../components/Cabecalho'
 import { useConfirmar } from '../components/Confirmacao'
 import { ModalAbrirCaixa } from '../components/fechamento/ModalAbrirCaixa'
+import { ModalFecharCaixa } from '../components/fechamento/ModalFecharCaixa'
 import { ModalMovimento } from '../components/fechamento/ModalMovimento'
+import { RelatorioCaixa } from '../components/fechamento/RelatorioCaixa'
+import { ResumoCaixaView } from '../components/fechamento/ResumoCaixaView'
 import { Secao } from '../components/Secao'
-import { excluirMovimento, useCaixaAberto, useMovimentos } from '../db/caixa'
+import { excluirMovimento, useCaixaAberto, useCaixasFechados, useDadosCaixa } from '../db/caixa'
+import { useComandas } from '../db/comandas'
 import type { Caixa, Movimento } from '../db/tipos'
 import { formatarDataHora, formatarHora } from '../utils/data'
 import { formatarMoeda } from '../utils/dinheiro'
+import { calcularFechamento, conferir } from '../utils/fechamento'
 
 export default function Fechamento() {
   const caixa = useCaixaAberto()
   const [abrindo, setAbrindo] = useState(false)
+  const [relatorio, setRelatorio] = useState<number | null>(null)
+
+  if (relatorio !== null) return <RelatorioCaixa caixaId={relatorio} aoVoltar={() => setRelatorio(null)} />
 
   return (
     <div className="pb-6">
@@ -29,17 +37,25 @@ export default function Fechamento() {
             </div>
           </Secao>
         )}
-        {caixa && <CaixaAtual caixa={caixa} />}
+        {caixa && <CaixaAtual caixa={caixa} aoVerRelatorio={setRelatorio} />}
+        <Historico aoAbrir={setRelatorio} />
       </div>
       {abrindo && <ModalAbrirCaixa aoFechar={() => setAbrindo(false)} />}
     </div>
   )
 }
 
-function CaixaAtual({ caixa }: { caixa: Caixa }) {
-  const movimentos = useMovimentos(caixa.id)
+function CaixaAtual({ caixa, aoVerRelatorio }: { caixa: Caixa; aoVerRelatorio: (id: number) => void }) {
+  const dados = useDadosCaixa(caixa.id)
+  const comandas = useComandas()
   const confirmar = useConfirmar()
   const [novoMovimento, setNovoMovimento] = useState<Movimento['tipo'] | null>(null)
+  const [fechando, setFechando] = useState(false)
+
+  if (!dados) return null
+  const { movimentos } = dados
+  const resumo = calcularFechamento(dados.caixa, dados.vendas, movimentos)
+  const comandasComItens = (comandas ?? []).filter((c) => c.itens.length > 0).length
 
   const excluir = async (m: Movimento) => {
     const ok = await confirmar({
@@ -53,12 +69,26 @@ function CaixaAtual({ caixa }: { caixa: Caixa }) {
 
   return (
     <>
-      <Secao titulo="Caixa aberto">
+      <Secao
+        titulo="Caixa aberto"
+        acoes={
+          <div className="flex flex-wrap gap-2">
+            <Botao onClick={() => aoVerRelatorio(caixa.id!)}>
+              <FileText size={20} /> Relatório
+            </Botao>
+            <Botao variante="primario" onClick={() => setFechando(true)}>
+              <Lock size={20} /> Fechar caixa
+            </Botao>
+          </div>
+        }
+      >
         <p className="num text-suave">
           Aberto em {formatarDataHora(caixa.abertoEm)} com fundo de troco de{' '}
           <strong className="text-texto">{formatarMoeda(caixa.fundoInicial)}</strong>.
         </p>
       </Secao>
+
+      <ResumoCaixaView resumo={resumo} />
 
       <Secao
         titulo="Sangrias e suprimentos"
@@ -102,6 +132,78 @@ function CaixaAtual({ caixa }: { caixa: Caixa }) {
       </Secao>
 
       {novoMovimento && <ModalMovimento tipo={novoMovimento} aoFechar={() => setNovoMovimento(null)} />}
+      {fechando && (
+        <ModalFecharCaixa
+          caixaId={caixa.id!}
+          esperado={resumo.dinheiroEsperado}
+          comandasAbertas={comandasComItens}
+          aoFechar={() => setFechando(false)}
+          aoConcluir={() => {
+            setFechando(false)
+            aoVerRelatorio(caixa.id!)
+          }}
+        />
+      )}
     </>
+  )
+}
+
+function Historico({ aoAbrir }: { aoAbrir: (id: number) => void }) {
+  const caixas = useCaixasFechados()
+  const [limite, setLimite] = useState(20)
+
+  return (
+    <Secao titulo="Fechamentos anteriores">
+      {caixas.length === 0 ? (
+        <p className="text-suave">Nenhum caixa fechado ainda.</p>
+      ) : (
+        <ul className="grid gap-1">
+          {caixas.slice(0, limite).map((c) => {
+            const conferencia =
+              c.valorContado !== undefined && c.valorEsperado !== undefined ? conferir(c.valorContado, c.valorEsperado) : null
+            return (
+              <li key={c.id}>
+                <button
+                  type="button"
+                  onClick={() => aoAbrir(c.id!)}
+                  className="num flex w-full items-center gap-3 rounded-xl px-2 py-3 text-left hover:bg-superficie-2"
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-semibold">{formatarDataHora(c.abertoEm)}</span>
+                    <span className="block text-sm text-suave">
+                      até {c.fechadoEm ? formatarDataHora(c.fechadoEm) : '—'}
+                    </span>
+                  </span>
+                  <span className="text-right">
+                    <span className="block font-bold">{formatarMoeda(c.totalVendido ?? 0)}</span>
+                    {conferencia && (
+                      <span
+                        className={`block text-sm ${
+                          conferencia.situacao === 'confere'
+                            ? 'text-sucesso'
+                            : conferencia.situacao === 'sobra'
+                              ? 'text-alerta'
+                              : 'text-perigo'
+                        }`}
+                      >
+                        {conferencia.situacao === 'confere'
+                          ? 'confere'
+                          : `${conferencia.situacao} ${formatarMoeda(Math.abs(conferencia.diferenca))}`}
+                      </span>
+                    )}
+                  </span>
+                  <ChevronRight size={20} className="text-suave" />
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+      {caixas.length > limite && (
+        <div>
+          <Botao onClick={() => setLimite(limite + 20)}>Ver mais</Botao>
+        </div>
+      )}
+    </Secao>
   )
 }

@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { calcularFechamento } from '../utils/fechamento'
 import { db } from './banco'
-import type { Caixa, Movimento } from './tipos'
+import type { Caixa, Movimento, Venda } from './tipos'
 
 /** Caixa aberto no momento: `null` se fechado, `undefined` enquanto carrega. */
 export function useCaixaAberto(): Caixa | null | undefined {
@@ -48,4 +49,48 @@ export async function registrarMovimento(tipo: Movimento['tipo'], valor: number,
 
 export async function excluirMovimento(id: number) {
   await db.movimentos.delete(id)
+}
+
+// ---------- Fechamento ----------
+
+export interface DadosCaixa {
+  caixa: Caixa
+  vendas: Venda[]
+  movimentos: Movimento[]
+}
+
+export async function lerDadosCaixa(caixaId: number): Promise<DadosCaixa | null> {
+  const caixa = await db.caixas.get(caixaId)
+  if (!caixa) return null
+  const [vendas, movimentos] = await Promise.all([
+    db.vendas.where('caixaId').equals(caixaId).sortBy('criadaEm'),
+    db.movimentos.where('caixaId').equals(caixaId).sortBy('criadoEm'),
+  ])
+  return { caixa, vendas, movimentos }
+}
+
+/** Caixa com suas vendas e movimentos, atualizado em tempo real. `undefined` enquanto carrega. */
+export function useDadosCaixa(caixaId?: number): DadosCaixa | null | undefined {
+  return useLiveQuery(() => (caixaId ? lerDadosCaixa(caixaId) : null), [caixaId])
+}
+
+/** Caixas já fechados, do mais recente para o mais antigo. */
+export function useCaixasFechados(): Caixa[] {
+  return useLiveQuery(() => db.caixas.where('status').equals('fechado').reverse().sortBy('abertoEm'), []) ?? []
+}
+
+/** Fecha o caixa gravando o valor contado, o esperado e o total vendido. */
+export async function fecharCaixa(caixaId: number, valorContado: number): Promise<void> {
+  await db.transaction('rw', db.caixas, db.vendas, db.movimentos, async () => {
+    const dados = await lerDadosCaixa(caixaId)
+    if (!dados || dados.caixa.status !== 'aberto') throw new Error('Este caixa não está aberto.')
+    const resumo = calcularFechamento(dados.caixa, dados.vendas, dados.movimentos)
+    await db.caixas.update(caixaId, {
+      status: 'fechado',
+      fechadoEm: Date.now(),
+      valorContado,
+      valorEsperado: resumo.dinheiroEsperado,
+      totalVendido: resumo.totalVendido,
+    })
+  })
 }
