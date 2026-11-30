@@ -1,31 +1,130 @@
 # Sistema de Caixa
 
-Sistema de frente de caixa e fechamento de caixa para pequenos comércios (adega, bar, restaurante, lanchonete).
+Frente de caixa e fechamento de caixa para pequenos comércios: adega, bar, restaurante, lanchonete.
 
-Funciona no navegador, offline, sem servidor e sem mensalidade. Os dados ficam salvos no próprio aparelho.
+- Rápido no balcão: um toque lança o produto, uma venda em dinheiro fecha em 3 toques.
+- Funciona **offline**, sem servidor e sem mensalidade. Os dados ficam no próprio aparelho.
+- Pode ser instalado como aplicativo (PWA) no celular, tablet ou computador.
+- Tema escuro (padrão) e claro.
+
+## Funcionalidades
+
+**Caixa (comanda)**
+- Botões grandes por categoria, busca por nome ou código.
+- Várias comandas abertas ao mesmo tempo (mesa, nome ou número).
+- `+` e `−` por item, observação por item ("sem gelo"), remover item.
+- Desconto em R$ ou %, acréscimo e botão de taxa de serviço.
+- Pagamento em dinheiro, Pix, débito e crédito, inclusive dividido entre formas.
+- Troco em letras grandes, botões de cédula (R$ 2 a R$ 200) e "valor exato".
+- Divisão da conta entre várias pessoas.
+
+**Fechamento**
+- Abertura com fundo de troco, sangria e suprimento.
+- Total vendido, quantidade de vendas, ticket médio e total por forma de pagamento.
+- Dinheiro esperado na gaveta = fundo + recebido em dinheiro − trocos − sangrias + suprimentos.
+- Conferência do valor contado (sobra/falta) e produtos mais vendidos.
+- Histórico de fechamentos, com relatório para imprimir ou exportar em CSV.
+
+**Lucro e economia**
+- Lançamento de compras, inclusive em caixa ou fardo, com frete, gelo e embalagem.
+- Custo por unidade calculado e histórico para ver se o custo subiu.
+- Calculadora de preço: muda a margem e o preço recalcula, ou muda o preço e a margem recalcula.
+- Margem sobre o preço, markup sobre o custo, lucro por unidade e por lote.
+- Taxa da maquininha considerada no lucro.
+- Sugestões de preço arredondado (R$ 7,50 / R$ 7,90 / R$ 8,00).
+- Alerta de cor: vermelho, amarelo ou verde, com limites configuráveis.
+- Relatório de lucro bruto por período e por produto.
+
+**Produtos**
+- Cadastro com categoria, preço, custo, código e cor do botão.
+- Categorias editáveis e reordenáveis.
+- Importação e exportação em planilha (CSV) ou JSON.
+- Produtos de exemplo de adega/bar para testar.
 
 ## Requisitos
 
-- Node.js 20 ou superior
+- [Node.js](https://nodejs.org) 20 ou superior.
 
-## Como rodar
+## Instalar e rodar
 
 ```bash
 npm install
 npm run dev
 ```
 
-Abra o endereço mostrado no terminal (normalmente http://localhost:5173).
+Abra o endereço que aparece no terminal (normalmente http://localhost:5173).
+
+Para testar rápido, vá em **Ajustes → Carregar produtos de exemplo**.
 
 ## Scripts
 
 | Comando | O que faz |
 | --- | --- |
-| `npm run dev` | Inicia o servidor de desenvolvimento |
-| `npm run build` | Gera a versão de produção em `dist/` |
-| `npm run preview` | Serve a versão de produção localmente |
-| `npm test` | Roda os testes |
+| `npm run dev` | Servidor de desenvolvimento |
+| `npm run build` | Gera a versão final em `dist/` |
+| `npm run preview` | Serve a versão final localmente |
+| `npm test` | Roda os testes automatizados |
 
-## Status
+## Colocar no ar
 
-Em desenvolvimento.
+`npm run build` gera arquivos estáticos na pasta `dist/`. Basta publicá-los em qualquer hospedagem de sites estáticos (Netlify, Vercel, GitHub Pages, Cloudflare Pages...).
+
+Para instalar como aplicativo e funcionar offline, o site precisa estar em **HTTPS** (ou em `localhost`). Depois de aberto uma vez, o sistema continua funcionando sem internet.
+
+## Como usar no dia a dia
+
+1. **Abrir o caixa**: em **Fechamento** (ou no aviso da tela Caixa), informe o fundo de troco.
+2. **Lançar**: na tela **Caixa**, toque nos produtos. Use **Nova** para abrir outra comanda e toque no nome para identificar (ex.: "Mesa 5").
+3. **Cobrar**: toque em **Cobrar** (ou `F2`). Escolha a forma de pagamento.
+   - Em dinheiro, toque nas cédulas recebidas e o troco aparece na hora.
+   - Para pagar parte no Pix e parte em dinheiro, use **+ Outra forma**.
+4. **Sangria/suprimento**: em **Fechamento**, quando tirar ou colocar dinheiro na gaveta.
+5. **Fechar o caixa**: em **Fechamento → Fechar caixa**, conte a gaveta e informe o valor. O sistema mostra a sobra ou falta e abre o relatório.
+
+### Atalhos de teclado (tela do Caixa)
+
+| Tecla | Ação |
+| --- | --- |
+| `/` | Ir para a busca |
+| `Enter` (na busca) | Lança o produto pelo código ou o único resultado |
+| `F2` | Cobrar |
+| `F4` | Nova comanda |
+| `Enter` (no pagamento) | Finalizar a venda |
+| `Esc` | Fechar janela / cancelar / limpar busca |
+
+## Importante: onde ficam os dados
+
+Os dados ficam guardados **no navegador de cada aparelho** (IndexedDB). Isso significa:
+
+- O celular e o computador **não compartilham** os dados entre si. Cada aparelho tem o seu caixa.
+- Limpar os dados do navegador ou desinstalar o app **apaga tudo**.
+- Faça backup com frequência em **Ajustes → Baixar backup** e guarde o arquivo em outro lugar.
+- Para passar os dados para outro aparelho, use **Ajustes → Restaurar backup** nele.
+
+## Planilha de produtos
+
+Em **Produtos → Importar/exportar**, a planilha CSV usa `;` como separador (abre direto no Excel) com as colunas:
+
+```
+nome;categoria;preco;custo;codigo;ativo
+Brahma lata 350ml;Cervejas;6,00;3,80;101;sim
+```
+
+Apenas `nome` e `preco` são obrigatórios. Produtos com o mesmo código (ou, sem código, o mesmo nome) são atualizados; os demais são criados.
+
+## Estrutura do projeto
+
+```
+src/
+├─ components/   Componentes de tela (botões, campos, modais, caixa, fechamento, lucro)
+├─ pages/        Telas: Caixa, Produtos, Lucro, Fechamento, Configurações
+├─ db/           Banco local (Dexie), modelos de dados, seed e backup
+├─ hooks/        Rotas, tema e atalhos de teclado
+└─ utils/        Cálculos (comanda, troco, fechamento, precificação, lucro), formatação e CSV
+```
+
+Todos os valores em dinheiro são guardados em **centavos (números inteiros)** para evitar erros de arredondamento. Os cálculos ficam em `src/utils` e são cobertos por testes (`npm test`).
+
+## Tecnologias
+
+React, TypeScript, Vite, Tailwind CSS, Dexie (IndexedDB), vite-plugin-pwa e Vitest.
