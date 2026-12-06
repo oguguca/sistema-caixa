@@ -102,9 +102,9 @@ export function CalculadoraPreco({ produtos, categorias, inicial }: Props) {
   const sugestoes = temDados ? precosArredondados(preco) : []
 
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_24rem]">
+    <div className="grid gap-5 lg:grid-cols-3">
       {/* Entradas à esquerda, na mesma grade de 3 colunas nos dois cartões. */}
-      <div className="grid gap-5">
+      <div className="grid content-start gap-5 lg:col-span-2">
         <Secao titulo="Produto e custo">
           <SeletorProduto
             produtos={produtos}
@@ -204,9 +204,9 @@ export function CalculadoraPreco({ produtos, categorias, inicial }: Props) {
       </div>
 
       {/* Resultado à direita: só leitura, um cartão. */}
-      <div className="grid gap-4 lg:sticky lg:top-6">
-        <Secao titulo="Resultado">
-          <div className="grid gap-1" aria-live="polite">
+      <div className="flex flex-col gap-4">
+        <Secao titulo="Resultado" className="flex-1 grid-rows-[auto_1fr_auto]">
+          <div className="grid content-center gap-1 py-2" aria-live="polite">
             <span
               className={`w-fit rounded-full px-2.5 py-0.5 text-xs font-bold tracking-wide uppercase ${
                 temDados ? CORES[nivel] : 'bg-preenchimento text-suave'
