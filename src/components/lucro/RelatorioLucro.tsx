@@ -40,7 +40,7 @@ export function RelatorioLucro() {
             type="button"
             onClick={() => setPeriodo(p.id)}
             className={`min-h-11 rounded-full border px-4 font-semibold ${
-              periodo === p.id ? 'border-destaque bg-destaque text-destaque-texto' : 'border-borda bg-superficie'
+              periodo === p.id ? 'border-tinta bg-destaque text-destaque-texto' : 'border-borda bg-superficie'
             }`}
           >
             {p.rotulo}

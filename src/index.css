@@ -2,49 +2,103 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Cores semânticas: trocam conforme o tema (claro/escuro). */
+/*
+ * Cores semânticas no estilo dos sistemas da Apple: nomeadas pelo papel, não pela cor,
+ * e trocam sozinhas entre claro e escuro.
+ * - destaque: preenchimento âmbar da ação principal (Cobrar, Confirmar). Usar pouco.
+ * - tinta: âmbar para texto e contornos sobre as superfícies (contraste mínimo 4,5:1).
+ * - preenchimento: fundo de campos e controles secundários.
+ * Contrastes conferidos: texto/fundo 15:1 (claro) e 19:1 (escuro); suave ≥ 4,5:1 em todas as superfícies.
+ */
 :root {
-  --c-fundo: #f1f2f4;
+  --c-fundo: #f2f2f7;
   --c-superficie: #ffffff;
-  --c-superficie-2: #e7e9ed;
-  --c-borda: #d3d7de;
-  --c-texto: #14171c;
-  --c-suave: #5b6372;
-  --c-destaque: #d97706;
-  --c-destaque-texto: #ffffff;
-  --c-sucesso: #15803d;
-  --c-alerta: #b45309;
-  --c-perigo: #b91c1c;
+  --c-superficie-2: #ececf0;
+  --c-preenchimento: #e3e3e8;
+  --c-borda: #d8d8de;
+  --c-texto: #1d1d1f;
+  --c-suave: #636366;
+  --c-destaque: #ff9f0a;
+  --c-destaque-texto: #1d1d1f;
+  --c-tinta: #a35200;
+  --c-sucesso: #1f7a36;
+  --c-alerta: #9a5b00;
+  --c-perigo: #d70015;
+  --c-vidro: rgb(255 255 255 / 0.72);
+  --c-vidro-borda: rgb(255 255 255 / 0.6);
+  --c-sombra: 0 8px 32px rgb(0 0 0 / 0.08), 0 1px 2px rgb(0 0 0 / 0.06);
   color-scheme: light;
 }
 
 .dark {
-  --c-fundo: #0d0f13;
-  --c-superficie: #171a20;
-  --c-superficie-2: #22262e;
-  --c-borda: #2f343e;
-  --c-texto: #f3f4f6;
-  --c-suave: #9aa2b1;
-  --c-destaque: #f59e0b;
-  --c-destaque-texto: #111318;
-  --c-sucesso: #22c55e;
-  --c-alerta: #facc15;
-  --c-perigo: #f87171;
+  --c-fundo: #000000;
+  --c-superficie: #1c1c1e;
+  --c-superficie-2: #2c2c2e;
+  --c-preenchimento: #2c2c2e;
+  --c-borda: #38383a;
+  --c-texto: #f5f5f7;
+  --c-suave: #98989f;
+  --c-destaque: #ff9f0a;
+  --c-destaque-texto: #1d1d1f;
+  --c-tinta: #ffb340;
+  --c-sucesso: #30d158;
+  --c-alerta: #ffd60a;
+  --c-perigo: #ff6961;
+  --c-vidro: rgb(30 30 32 / 0.72);
+  --c-vidro-borda: rgb(255 255 255 / 0.1);
+  --c-sombra: 0 8px 32px rgb(0 0 0 / 0.5), 0 1px 2px rgb(0 0 0 / 0.4);
   color-scheme: dark;
+}
+
+/* "Aumentar contraste" do sistema: textos secundários e divisórias mais fortes. */
+@media (prefers-contrast: more) {
+  :root {
+    --c-suave: #48484a;
+    --c-borda: #8e8e93;
+    --c-vidro: rgb(255 255 255 / 0.96);
+  }
+  .dark {
+    --c-suave: #c7c7cc;
+    --c-borda: #8e8e93;
+    --c-vidro: rgb(28 28 30 / 0.96);
+  }
 }
 
 @theme inline {
   --color-fundo: var(--c-fundo);
   --color-superficie: var(--c-superficie);
   --color-superficie-2: var(--c-superficie-2);
+  --color-preenchimento: var(--c-preenchimento);
   --color-borda: var(--c-borda);
   --color-texto: var(--c-texto);
   --color-suave: var(--c-suave);
   --color-destaque: var(--c-destaque);
   --color-destaque-texto: var(--c-destaque-texto);
+  --color-tinta: var(--c-tinta);
   --color-sucesso: var(--c-sucesso);
   --color-alerta: var(--c-alerta);
   --color-perigo: var(--c-perigo);
+  --shadow-cartao: var(--c-sombra);
+}
+
+/*
+ * Vidro: só na camada de navegação que flutua sobre o conteúdo (barra lateral, barra de abas).
+ * Nunca em cartões ou listas. Com "Reduzir transparência" vira superfície opaca.
+ */
+@utility vidro {
+  background: var(--c-vidro);
+  border: 1px solid var(--c-vidro-borda);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  backdrop-filter: blur(24px) saturate(1.4);
+  box-shadow: var(--c-sombra);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .vidro {
+    background: var(--c-superficie);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 html,
@@ -56,8 +110,18 @@ body,
 body {
   background: var(--c-fundo);
   color: var(--c-texto);
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI Variable Text', 'Segoe UI', Roboto,
+    'Helvetica Neue', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Foco visível só para teclado, na cor da marca. */
+:focus-visible {
+  outline: 2px solid var(--c-tinta);
+  outline-offset: 2px;
 }
 
 /* Números alinhados para valores em dinheiro. */
@@ -72,13 +136,16 @@ body {
     --c-fundo: #fff;
     --c-superficie: #fff;
     --c-superficie-2: #f3f4f6;
+    --c-preenchimento: #f3f4f6;
     --c-borda: #d1d5db;
     --c-texto: #000;
     --c-suave: #374151;
     --c-destaque: #000;
+    --c-tinta: #000;
     --c-sucesso: #15803d;
     --c-alerta: #92400e;
     --c-perigo: #b91c1c;
+    --c-sombra: none;
     color-scheme: light;
   }
   html,

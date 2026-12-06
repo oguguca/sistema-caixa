@@ -175,7 +175,7 @@ export function ModalPagamento({ comanda, totais, aoFechar, aoConcluir }: Props)
               aria-checked={forma === f.forma}
               onClick={() => trocarForma(f.forma)}
               className={`flex min-h-18 flex-col items-center justify-center gap-1 rounded-2xl border-2 text-sm font-bold ${
-                forma === f.forma ? 'border-destaque bg-destaque/15 text-texto' : 'border-borda text-suave'
+                forma === f.forma ? 'border-tinta bg-destaque/15 text-texto' : 'border-borda text-suave'
               }`}
             >
               {ICONES[f.forma]}

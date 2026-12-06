@@ -69,7 +69,7 @@ export function ModalAjustes({ comanda, aoFechar }: Props) {
           <dt className="text-suave">Acréscimo</dt>
           <dd className="text-right">+ {formatarMoeda(previa.acrescimo)}</dd>
           <dt className="text-lg font-bold">Total</dt>
-          <dd className="text-right text-2xl font-black text-destaque">{formatarMoeda(previa.total)}</dd>
+          <dd className="text-right text-2xl font-black text-tinta">{formatarMoeda(previa.total)}</dd>
         </dl>
       </form>
     </Modal>

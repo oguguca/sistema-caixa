@@ -18,7 +18,7 @@ export function SeletorCor({ valor, aoMudar, rotuloSemCor, tamanho = 'md' }: Pro
           type="button"
           onClick={() => aoMudar(undefined)}
           className={`min-h-11 rounded-xl border px-3 text-sm font-semibold ${
-            valor === undefined ? 'border-destaque text-destaque' : 'border-borda text-suave'
+            valor === undefined ? 'border-tinta text-tinta' : 'border-borda text-suave'
           }`}
         >
           {rotuloSemCor}

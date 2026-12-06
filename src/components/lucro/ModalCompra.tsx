@@ -162,7 +162,7 @@ export function ModalCompra({ produtos, categorias, produtoInicial, aoFechar, ao
           </div>
           <div className="flex items-end justify-between gap-3">
             <span className="text-lg font-semibold">Custo por unidade</span>
-            <span className="num text-4xl font-black text-destaque">{formatarMoeda(unitario)}</span>
+            <span className="num text-4xl font-black text-tinta">{formatarMoeda(unitario)}</span>
           </div>
           {produto && unitario > 0 && variacao !== 0 && (
             <p className={`num flex items-center justify-end gap-1 text-sm font-semibold ${variacao > 0 ? 'text-perigo' : 'text-sucesso'}`}>

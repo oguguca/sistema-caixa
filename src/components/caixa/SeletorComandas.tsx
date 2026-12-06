@@ -52,7 +52,7 @@ export function SeletorComandas({ comandas, ativa, aoSelecionar }: Props) {
               type="button"
               onClick={() => aoSelecionar(c.id!)}
               className={`flex min-h-12 shrink-0 flex-col items-start justify-center rounded-xl border-2 px-3 leading-tight ${
-                selecionada ? 'border-destaque bg-destaque/15' : 'border-borda bg-fundo'
+                selecionada ? 'border-tinta bg-destaque/15' : 'border-borda bg-fundo'
               }`}
             >
               <span className="max-w-32 truncate text-sm font-bold">{c.identificacao}</span>

@@ -110,7 +110,7 @@ export function GradeProdutos({ produtos, categorias, quantidades, aoTocar, refB
             <p className="text-lg">Nenhum produto ativo.</p>
             <p>
               Cadastre produtos na tela{' '}
-              <a href="#/produtos" className="font-semibold text-destaque underline">
+              <a href="#/produtos" className="font-semibold text-tinta underline">
                 Produtos
               </a>
               .

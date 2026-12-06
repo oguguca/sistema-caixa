@@ -63,7 +63,7 @@ export function Cartao({ rotulo, valor, destaque, children }: { rotulo: string; 
   return (
     <div className="rounded-2xl border border-borda bg-superficie p-4">
       <div className="text-sm font-semibold text-suave">{rotulo}</div>
-      <div className={`num mt-1 text-3xl font-black ${destaque ? 'text-destaque' : ''}`}>{valor}</div>
+      <div className={`num mt-1 text-3xl font-black ${destaque ? 'text-tinta' : ''}`}>{valor}</div>
       {children}
     </div>
   )
@@ -81,7 +81,7 @@ export function Tabela({ linhas, total }: { linhas: [string, string][]; total?: 
       {total && (
         <div className="contents">
           <dt className="mt-1 border-t border-borda pt-2 text-lg font-bold">{total[0]}</dt>
-          <dd className="mt-1 border-t border-borda pt-2 text-right text-xl font-black text-destaque">{total[1]}</dd>
+          <dd className="mt-1 border-t border-borda pt-2 text-right text-xl font-black text-tinta">{total[1]}</dd>
         </div>
       )}
     </dl>

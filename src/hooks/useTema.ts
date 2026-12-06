@@ -8,7 +8,7 @@ export function useTema() {
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', tema === 'escuro')
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', tema === 'escuro' ? '#0d0f13' : '#f1f2f4')
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', tema === 'escuro' ? '#000000' : '#f2f2f7')
     localStorage.setItem('tema', tema)
   }, [tema])
 

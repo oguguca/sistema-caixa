@@ -98,7 +98,7 @@ export default function Produtos() {
                   <button
                     type="button"
                     onClick={() => setEditando(p)}
-                    className={`flex w-full items-center gap-3 rounded-xl border border-borda bg-superficie p-3 text-left hover:border-destaque ${
+                    className={`flex w-full items-center gap-3 rounded-xl border border-borda bg-superficie p-3 text-left hover:border-tinta ${
                       p.ativo ? '' : 'opacity-50'
                     }`}
                   >
@@ -149,7 +149,7 @@ function Chip({ ativo, onClick, children }: { ativo: boolean; onClick: () => voi
       type="button"
       onClick={onClick}
       className={`min-h-11 shrink-0 rounded-full border px-4 font-semibold whitespace-nowrap ${
-        ativo ? 'border-destaque bg-destaque text-destaque-texto' : 'border-borda bg-superficie text-texto'
+        ativo ? 'border-tinta bg-destaque text-destaque-texto' : 'border-borda bg-superficie text-texto'
       }`}
     >
       {children}

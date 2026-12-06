@@ -51,7 +51,7 @@ export function PainelComanda({ comanda, totais, topo, ajustes, aoCobrar, aoVolt
           <li key={item.uid} className="flex items-center gap-2 border-b border-borda py-2 last:border-0">
             <button type="button" onClick={() => setItemAberto(item)} className="min-w-0 flex-1 py-1 text-left">
               <span className="block truncate font-semibold">{item.nome}</span>
-              {item.observacao && <span className="block truncate text-sm text-destaque">↳ {item.observacao}</span>}
+              {item.observacao && <span className="block truncate text-sm text-tinta">↳ {item.observacao}</span>}
               <span className="num block text-sm text-suave">{formatarMoeda(item.preco)} un.</span>
             </button>
             <div className="flex items-center">
@@ -98,7 +98,7 @@ export function PainelComanda({ comanda, totais, topo, ajustes, aoCobrar, aoVolt
           <span className="text-lg font-semibold text-suave">
             Total <span className="text-sm">({quantidadeTotal(itens)} itens)</span>
           </span>
-          <span className="num text-4xl font-black text-destaque">{formatarMoeda(totais.total)}</span>
+          <span className="num text-4xl font-black text-tinta">{formatarMoeda(totais.total)}</span>
         </div>
         {aoCobrar && (
           <Botao variante="primario" tamanho="xl" onClick={aoCobrar} disabled={itens.length === 0} className="w-full">
