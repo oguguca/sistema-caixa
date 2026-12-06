@@ -4,6 +4,7 @@ import { db } from '../banco'
 import {
   criarCategoria,
   excluirCategoria,
+  excluirProdutos,
   exportarProdutos,
   importarProdutos,
   lerJsonProdutos,
@@ -64,5 +65,22 @@ describe('produtos', () => {
     })
     expect(() => lerJsonProdutos('{"produtos":[{"nome":"A","preco":1.5}]}')).toThrow(/preço/)
     expect(() => lerJsonProdutos('{}')).toThrow()
+  })
+})
+
+describe('excluirProdutos', () => {
+  it('apaga vários produtos de uma vez e mantém os outros', async () => {
+    const cat = await criarCategoria('Bebidas')
+    const base = { categoriaId: cat, preco: 500, custo: 200, ativo: true, criadoEm: 0 }
+    const a = await salvarProduto({ ...base, nome: 'A' })
+    const b = await salvarProduto({ ...base, nome: 'B' })
+    const c = await salvarProduto({ ...base, nome: 'C' })
+
+    expect(await excluirProdutos([a, c])).toBe(2)
+    expect((await db.produtos.toArray()).map((p) => p.id)).toEqual([b])
+  })
+
+  it('lista vazia não faz nada', async () => {
+    expect(await excluirProdutos([])).toBe(0)
   })
 })

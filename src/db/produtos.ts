@@ -67,6 +67,13 @@ export async function excluirProduto(id: number) {
   await db.produtos.delete(id)
 }
 
+/** Apaga vários produtos de uma vez. Vendas já feitas não mudam (guardam cópia do nome e preço). */
+export async function excluirProdutos(ids: number[]): Promise<number> {
+  if (ids.length === 0) return 0
+  await db.produtos.bulkDelete(ids)
+  return ids.length
+}
+
 // ---------- Importação / exportação ----------
 
 export async function exportarProdutos(): Promise<LinhaProduto[]> {

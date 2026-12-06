@@ -1,18 +1,20 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { ArrowDownUp, Plus, Search, Sparkles, Tags } from 'lucide-react'
+import { ArrowDownUp, Check, CheckSquare, Plus, Search, Sparkles, Tags, Trash2, X } from 'lucide-react'
 import { useAvisar } from '../components/Avisos'
 import { Botao } from '../components/Botao'
 import { Cabecalho } from '../components/Cabecalho'
 import { classeCampo } from '../components/Campo'
+import { useConfirmar } from '../components/Confirmacao'
 import { FormProduto } from '../components/produtos/FormProduto'
 import { GerenciarCategorias } from '../components/produtos/GerenciarCategorias'
 import { ImportarExportar } from '../components/produtos/ImportarExportar'
-import { useCategorias, useProdutos } from '../db/produtos'
+import { excluirProdutos, useCategorias, useProdutos } from '../db/produtos'
 import { carregarExemplos } from '../db/seed'
 import type { Produto } from '../db/tipos'
 import { corDoProduto } from '../utils/cores'
 import { formatarMoeda } from '../utils/dinheiro'
 import { combinaBusca } from '../utils/texto'
+import { useAtalho } from '../hooks/useAtalho'
 
 export default function Produtos() {
   const categorias = useCategorias()
@@ -23,6 +25,10 @@ export default function Produtos() {
   const [modal, setModal] = useState<'categorias' | 'arquivo' | null>(null)
 
   const avisar = useAvisar()
+  const confirmar = useConfirmar()
+  // Modo seleção: tocar marca o produto em vez de abrir a edição.
+  const [selecionando, setSelecionando] = useState(false)
+  const [selecionados, setSelecionados] = useState<Set<number>>(new Set())
 
   const carregar = async () => {
     const { criados } = await carregarExemplos()
@@ -42,9 +48,68 @@ export default function Produtos() {
       )
   }, [produtos, filtro, busca, mapaCategorias])
 
+  const sairDaSelecao = () => {
+    setSelecionando(false)
+    setSelecionados(new Set())
+  }
+  useAtalho('Escape', sairDaSelecao, { ativo: selecionando })
+
+  const alternar = (id: number) =>
+    setSelecionados((atual) => {
+      const novo = new Set(atual)
+      if (novo.has(id)) novo.delete(id)
+      else novo.add(id)
+      return novo
+    })
+
+  // "Todos" vale para a lista visível: com filtro ou busca, marca só o que aparece.
+  const todosVisiveisMarcados = visiveis.length > 0 && visiveis.every((p) => selecionados.has(p.id!))
+  const marcarTodos = () =>
+    setSelecionados((atual) => {
+      const novo = new Set(atual)
+      for (const p of visiveis) {
+        if (todosVisiveisMarcados) novo.delete(p.id!)
+        else novo.add(p.id!)
+      }
+      return novo
+    })
+
+  const excluirSelecionados = async () => {
+    const lista = produtos.filter((p) => selecionados.has(p.id!))
+    if (lista.length === 0) return
+    const tudo = lista.length === produtos.length
+    const ok = await confirmar({
+      titulo: tudo ? `Excluir todos os ${lista.length} produtos?` : `Excluir ${lista.length} produto(s)?`,
+      mensagem: (
+        <>
+          <p>
+            {lista
+              .slice(0, 5)
+              .map((p) => p.nome)
+              .join(', ')}
+            {lista.length > 5 && ` e mais ${lista.length - 5}`} serão removidos do cadastro.
+          </p>
+          <p className="mt-2 font-semibold text-perigo">Isso não pode ser desfeito. Vendas já feitas não são afetadas.</p>
+          <p className="mt-2 text-base text-suave">Dica: para só tirar do caixa, edite o produto e desmarque "Ativo".</p>
+        </>
+      ),
+      confirmar: tudo ? 'Excluir todos' : `Excluir ${lista.length}`,
+      perigo: true,
+    })
+    if (!ok) return
+    const total = await excluirProdutos(lista.map((p) => p.id!))
+    avisar(`${total} produto(s) excluído(s)`)
+    sairDaSelecao()
+  }
+
   return (
-    <div className="pb-6">
+    <div className={selecionando ? 'pb-28' : 'pb-6'}>
       <Cabecalho titulo="Produtos">
+        {produtos.length > 0 && (
+          <Botao onClick={() => (selecionando ? sairDaSelecao() : setSelecionando(true))} aria-pressed={selecionando}>
+            {selecionando ? <X size={20} /> : <CheckSquare size={20} />} {selecionando ? 'Concluir' : 'Selecionar'}
+          </Botao>
+        )}
         <Botao onClick={() => setModal('categorias')}>
           <Tags size={20} /> Categorias
         </Botao>
@@ -93,15 +158,19 @@ export default function Produtos() {
           <ul className="grid gap-2">
             {visiveis.map((p) => {
               const categoria = mapaCategorias.get(p.categoriaId)
+              const marcado = selecionados.has(p.id!)
               return (
                 <li key={p.id}>
                   <button
                     type="button"
-                    onClick={() => setEditando(p)}
-                    className={`flex w-full items-center gap-3 rounded-2xl bg-superficie p-3 text-left transition-colors hover:bg-preenchimento ${
-                      p.ativo ? '' : 'opacity-50'
-                    }`}
+                    onClick={() => (selecionando ? alternar(p.id!) : setEditando(p))}
+                    role={selecionando ? 'checkbox' : undefined}
+                    aria-checked={selecionando ? marcado : undefined}
+                    className={`flex w-full items-center gap-3 rounded-2xl p-3 text-left transition-colors ${
+                      marcado ? 'bg-destaque/15 ring-2 ring-tinta ring-inset' : 'bg-superficie hover:bg-preenchimento'
+                    } ${p.ativo ? '' : 'opacity-50'}`}
                   >
+                    {selecionando && <Marcador marcado={marcado} />}
                     {p.foto ? (
                       <img src={p.foto} alt="" className="h-12 w-12 shrink-0 rounded-xl object-cover" />
                     ) : (
@@ -131,6 +200,25 @@ export default function Produtos() {
         )}
       </div>
 
+      {selecionando && (
+        <div className="vidro fixed inset-x-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-30 flex flex-wrap items-center gap-2 rounded-[26px] p-2 md:right-6 md:bottom-4 md:left-[8.5rem]">
+          <Botao onClick={marcarTodos} disabled={visiveis.length === 0}>
+            <Check size={20} />
+            {todosVisiveisMarcados
+              ? 'Desmarcar todos'
+              : filtro === null && !busca
+                ? `Selecionar todos (${visiveis.length})`
+                : `Selecionar os ${visiveis.length} da lista`}
+          </Botao>
+          <span className="num flex-1 px-2 text-center font-semibold text-suave">
+            {selecionados.size === 0 ? 'Toque nos produtos' : `${selecionados.size} selecionado(s)`}
+          </span>
+          <Botao variante="perigo" onClick={excluirSelecionados} disabled={selecionados.size === 0}>
+            <Trash2 size={20} /> Excluir{selecionados.size > 0 && ` (${selecionados.size})`}
+          </Botao>
+        </div>
+      )}
+
       {editando && (
         <FormProduto
           produto={editando === 'novo' ? null : editando}
@@ -144,6 +232,20 @@ export default function Produtos() {
       )}
       {modal === 'arquivo' && <ImportarExportar aoFechar={() => setModal(null)} />}
     </div>
+  )
+}
+
+/** Círculo de seleção no estilo dos apps da Apple. */
+function Marcador({ marcado }: { marcado: boolean }) {
+  return (
+    <span
+      aria-hidden
+      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
+        marcado ? 'border-transparent bg-destaque text-destaque-texto' : 'border-borda'
+      }`}
+    >
+      {marcado && <Check size={18} strokeWidth={3} />}
+    </span>
   )
 }
 
