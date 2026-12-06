@@ -3,6 +3,7 @@ import { CircleHelp, type LucideIcon } from 'lucide-react'
 import type { Rota } from '../hooks/useRota'
 import { Botao } from './Botao'
 import { Modal } from './Modal'
+import { useConta } from '../nuvem/conta'
 import { TUTORIAIS } from '../tutoriais'
 
 export interface PassoTutorial {
@@ -11,7 +12,8 @@ export interface PassoTutorial {
   texto: ReactNode
 }
 
-const chave = (tela: Rota) => `tutorialVisto:${tela}`
+/** A marca de "já visto" é por conta: quem cria uma conta nova vê os tutoriais, mesmo num aparelho já usado. */
+const chave = (conta: string, tela: Rota) => `tutorialVisto:${conta}:${tela}`
 
 /** Esquece quais tutoriais já foram vistos: eles voltam a abrir na próxima visita a cada tela. */
 export function reverTutoriais() {
@@ -22,12 +24,14 @@ export function reverTutoriais() {
 
 /** Controla o tutorial de uma tela: abre sozinho na primeira visita e pode ser reaberto pelo botão "?". */
 function useTutorial(tela: Rota) {
-  const [aberto, setAberto] = useState(() => !localStorage.getItem(chave(tela)))
+  const conta = useConta()
+  const id = !conta.carregando && conta.usuario ? conta.usuario.id : 'sem-conta'
+  const [aberto, setAberto] = useState(() => !localStorage.getItem(chave(id, tela)))
   return {
     aberto,
     abrir: () => setAberto(true),
     fechar: () => {
-      localStorage.setItem(chave(tela), '1')
+      localStorage.setItem(chave(id, tela), '1')
       setAberto(false)
     },
   }
