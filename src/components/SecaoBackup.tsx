@@ -56,8 +56,8 @@ export function SecaoBackup() {
   return (
     <Secao titulo="Backup">
       <p className="text-suave">
-        Os dados ficam guardados só neste aparelho, dentro do navegador. Baixe um backup com frequência e guarde em outro
-        lugar (pendrive, Google Drive, e-mail). Limpar os dados do navegador apaga tudo.
+        Seus dados ficam salvos na sua conta, na nuvem, e também neste aparelho. O backup é uma cópia extra em arquivo,
+        útil para guardar um retrato do comércio ou levar os dados para outra conta.
       </p>
       <p className="num text-sm">
         Último backup baixado neste aparelho:{' '}

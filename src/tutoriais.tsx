@@ -238,11 +238,11 @@ export const TUTORIAIS: Record<Rota, { titulo: string; passos: PassoTutorial[] }
       },
       {
         Icone: DatabaseBackup,
-        titulo: 'Faça backup',
+        titulo: 'Seus dados estão seguros',
         texto: (
           <p>
-            Os dados ficam só neste aparelho. Quando aparecer o aviso, toque em <B>Baixar backup</B> e guarde o arquivo
-            em outro lugar (pendrive, Google Drive, e-mail).
+            Tudo fica salvo na sua conta, na nuvem. Sem internet, as vendas ficam guardadas no aparelho e sobem quando a
+            conexão voltar. Se quiser uma cópia extra em arquivo, use <B>Baixar backup</B> em Ajustes.
           </p>
         ),
       },
