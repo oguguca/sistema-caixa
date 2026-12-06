@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Calculator, ClipboardList, Moon, Package, Settings, Sun, TrendingUp } from 'lucide-react'
+import { Calculator, ClipboardList, Package, Settings, TrendingUp } from 'lucide-react'
 import type { Rota } from '../hooks/useRota'
 
 const ITENS: { rota: Rota; rotulo: string; Icone: typeof Calculator }[] = [
@@ -13,38 +13,43 @@ const ITENS: { rota: Rota; rotulo: string; Icone: typeof Calculator }[] = [
 interface Props {
   rota: Rota
   navegar: (rota: Rota) => void
-  tema: 'escuro' | 'claro'
-  alternarTema: () => void
   children: ReactNode
 }
 
-export function Layout({ rota, navegar, tema, alternarTema, children }: Props) {
+/**
+ * Navegação flutuante em vidro sobre o conteúdo: barra lateral no tablet/computador
+ * e barra de abas em cápsula no celular. O conteúdo rola por baixo dela.
+ */
+export function Layout({ rota, navegar, children }: Props) {
   return (
     <div className="layout-raiz flex h-full flex-col md:flex-row">
-      {/* Barra lateral (tablet/desktop) */}
-      <nav className="hidden w-24 shrink-0 flex-col items-stretch gap-1 border-r border-borda bg-superficie p-2 md:flex">
-        <div className="mb-3 flex h-14 items-center justify-center">
+      {/* Barra lateral (tablet/computador) */}
+      <nav
+        aria-label="Seções"
+        className="vidro z-30 m-3 mr-0 hidden w-24 shrink-0 flex-col items-stretch gap-1 rounded-[26px] p-2 md:flex"
+      >
+        <div className="mb-2 flex h-14 items-center justify-center">
           <img src="/icone.svg" alt="" className="h-10 w-10" />
         </div>
         {ITENS.map(({ rota: r, rotulo, Icone }) => (
           <BotaoNav key={r} ativo={rota === r} onClick={() => navegar(r)} rotulo={rotulo}>
-            <Icone size={26} />
+            <Icone size={24} strokeWidth={rota === r ? 2.4 : 2} />
           </BotaoNav>
         ))}
-        <div className="mt-auto">
-          <BotaoNav ativo={false} onClick={alternarTema} rotulo={tema === 'escuro' ? 'Claro' : 'Escuro'}>
-            {tema === 'escuro' ? <Sun size={24} /> : <Moon size={24} />}
-          </BotaoNav>
-        </div>
       </nav>
 
-      <main className="min-h-0 flex-1 overflow-y-auto">{children}</main>
+      <main className="min-h-0 flex-1 overflow-y-auto pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-0">
+        {children}
+      </main>
 
-      {/* Barra inferior (celular) */}
-      <nav className="grid shrink-0 grid-cols-5 border-t border-borda bg-superficie pb-[env(safe-area-inset-bottom)] md:hidden">
+      {/* Barra de abas (celular) */}
+      <nav
+        aria-label="Seções"
+        className="vidro fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 grid grid-cols-5 gap-0.5 rounded-full p-1 md:hidden"
+      >
         {ITENS.map(({ rota: r, rotulo, Icone }) => (
-          <BotaoNav key={r} ativo={rota === r} onClick={() => navegar(r)} rotulo={rotulo}>
-            <Icone size={24} />
+          <BotaoNav key={r} ativo={rota === r} onClick={() => navegar(r)} rotulo={rotulo} compacto>
+            <Icone size={22} strokeWidth={rota === r ? 2.4 : 2} />
           </BotaoNav>
         ))}
       </nav>
@@ -56,11 +61,13 @@ function BotaoNav({
   ativo,
   onClick,
   rotulo,
+  compacto,
   children,
 }: {
   ativo: boolean
   onClick: () => void
   rotulo: string
+  compacto?: boolean
   children: ReactNode
 }) {
   return (
@@ -68,12 +75,12 @@ function BotaoNav({
       type="button"
       onClick={onClick}
       aria-current={ativo ? 'page' : undefined}
-      className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-xs font-semibold transition-colors ${
-        ativo ? 'bg-destaque text-destaque-texto' : 'text-suave hover:bg-superficie-2 hover:text-texto'
-      }`}
+      className={`flex flex-col items-center justify-center gap-0.5 font-medium transition-colors ${
+        compacto ? 'min-h-14 rounded-full text-[11px]' : 'min-h-16 rounded-2xl text-xs'
+      } ${ativo ? 'bg-preenchimento text-tinta' : 'text-suave hover:text-texto'}`}
     >
       {children}
-      <span>{rotulo}</span>
+      <span className="max-w-full truncate px-0.5">{rotulo}</span>
     </button>
   )
 }

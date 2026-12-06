@@ -17,10 +17,10 @@ const PAGINAS = {
 
 export default function App() {
   const { rota, navegar } = useRota()
-  const { tema, alternar } = useTema()
+  useTema()
   const Pagina = PAGINAS[rota]
   return (
-    <Layout rota={rota} navegar={navegar} tema={tema} alternarTema={alternar}>
+    <Layout rota={rota} navegar={navegar}>
       <Pagina />
     </Layout>
   )

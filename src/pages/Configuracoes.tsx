@@ -1,4 +1,4 @@
-import { Moon, Sparkles, Sun } from 'lucide-react'
+import { Sparkles } from 'lucide-react'
 import { useAvisar } from '../components/Avisos'
 import { Botao } from '../components/Botao'
 import { Cabecalho } from '../components/Cabecalho'
@@ -7,14 +7,13 @@ import { Secao } from '../components/Secao'
 import { SecaoBackup } from '../components/SecaoBackup'
 import { salvarConfig, useConfig } from '../db/config'
 import { carregarExemplos } from '../db/seed'
-import { useTema } from '../hooks/useTema'
+import { Segmentado } from '../components/Segmentado'
 
 const limitar = (v: number, min: number, max: number) => Math.min(Math.max(v, min), max)
 
 export default function Configuracoes() {
   const avisar = useAvisar()
   const config = useConfig()
-  const { tema, alternar } = useTema()
 
   const carregar = async () => {
     const { criados, atualizados } = await carregarExemplos()
@@ -66,14 +65,18 @@ export default function Configuracoes() {
         </Secao>
 
         <Secao titulo="Aparência">
-          <div className="flex flex-wrap gap-2">
-            <Botao variante={tema === 'escuro' ? 'primario' : 'secundario'} onClick={() => tema !== 'escuro' && alternar()}>
-              <Moon size={20} /> Escuro
-            </Botao>
-            <Botao variante={tema === 'claro' ? 'primario' : 'secundario'} onClick={() => tema !== 'claro' && alternar()}>
-              <Sun size={20} /> Claro
-            </Botao>
-          </div>
+          <Segmentado
+            rotulo="Aparência"
+            className="max-w-md"
+            valor={config.tema}
+            aoMudar={(tema) => salvarConfig({ tema })}
+            opcoes={[
+              { valor: 'sistema', rotulo: 'Automático' },
+              { valor: 'claro', rotulo: 'Claro' },
+              { valor: 'escuro', rotulo: 'Escuro' },
+            ]}
+          />
+          <p className="text-sm text-suave">Automático segue o tema claro ou escuro do aparelho.</p>
         </Secao>
 
         <Secao titulo="Atalhos de teclado (tela do Caixa)">

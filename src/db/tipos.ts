@@ -148,7 +148,8 @@ export interface Configuracoes {
   margemMedia: number
   /** Taxa de serviço padrão em %. */
   taxaServico: number
-  tema: 'escuro' | 'claro'
+  /** 'sistema' segue a aparência escolhida no aparelho. */
+  tema: 'sistema' | 'escuro' | 'claro'
 }
 
 export const CONFIG_PADRAO: Configuracoes = {
@@ -156,5 +157,5 @@ export const CONFIG_PADRAO: Configuracoes = {
   margemBaixa: 20,
   margemMedia: 35,
   taxaServico: 10,
-  tema: 'escuro',
+  tema: 'sistema',
 }
