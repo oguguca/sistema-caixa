@@ -64,7 +64,7 @@ export function ImportarExportar({ aoFechar }: { aoFechar: () => void }) {
           <h3 className="font-bold">Importar</h3>
           <p className="text-suave">
             Aceita o CSV ou JSON exportado aqui. Na planilha, as colunas são:{' '}
-            <code className="rounded bg-superficie-2 px-1">nome; categoria; grupo; preco; custo; codigo; ativo</code>. Produtos com
+            <code className="rounded-md bg-preenchimento px-1">nome; categoria; grupo; preco; custo; codigo; ativo</code>. Produtos com
             o mesmo código (ou nome) são atualizados; os outros são criados.
           </p>
           <input
@@ -84,7 +84,7 @@ export function ImportarExportar({ aoFechar }: { aoFechar: () => void }) {
             </Botao>
           </div>
           {erros.length > 0 && (
-            <ul className="mt-2 grid gap-1 rounded-xl bg-red-600/15 p-3 text-sm text-perigo">
+            <ul className="mt-2 grid gap-1 rounded-xl bg-perigo/15 p-3 text-sm text-perigo">
               {erros.map((e) => (
                 <li key={e}>{e}</li>
               ))}

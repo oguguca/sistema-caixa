@@ -54,7 +54,7 @@ export function ListaCompras({ produtos, categorias, aoPrecificar }: Props) {
       </div>
 
       {visiveis.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-borda p-8 text-center text-suave">
+        <div className="rounded-2xl bg-superficie p-8 text-center text-suave">
           <p className="text-lg">Nenhuma compra lançada{filtro !== '' ? ' para este produto' : ''}.</p>
           <p>Lance o que você comprou para o sistema calcular o custo por unidade e sugerir o preço.</p>
         </div>
@@ -64,7 +64,7 @@ export function ListaCompras({ produtos, categorias, aoPrecificar }: Props) {
             const anterior = custoAnterior(compras, c)
             const variacao = anterior !== undefined ? c.custoUnitario - anterior : 0
             return (
-              <li key={c.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-borda bg-superficie p-3">
+              <li key={c.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-superficie p-3">
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-lg font-semibold">{nomes.get(c.produtoId) ?? 'Produto excluído'}</div>
                   <div className="num text-sm text-suave">

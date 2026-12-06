@@ -91,7 +91,7 @@ export default function Configuracoes() {
             ].map(([tecla, acao], i) => (
               <div key={i} className="contents">
                 <dt>
-                  <kbd className="rounded-lg border border-borda bg-superficie-2 px-2 py-0.5 font-mono font-bold">{tecla}</kbd>
+                  <kbd className="rounded-md bg-preenchimento px-2 py-0.5 font-mono font-semibold">{tecla}</kbd>
                 </dt>
                 <dd className="text-suave">{acao}</dd>
               </div>

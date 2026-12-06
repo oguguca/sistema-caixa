@@ -17,9 +17,9 @@ interface Props {
 }
 
 const SITUACAO = {
-  confere: { texto: 'Confere', classe: 'bg-green-600/15 text-sucesso' },
+  confere: { texto: 'Confere', classe: 'bg-sucesso/15 text-sucesso' },
   sobra: { texto: 'Sobra', classe: 'bg-yellow-500/15 text-alerta' },
-  falta: { texto: 'Falta', classe: 'bg-red-600/15 text-perigo' },
+  falta: { texto: 'Falta', classe: 'bg-perigo/15 text-perigo' },
 }
 
 export function ModalFecharCaixa({ caixaId, esperado, comandasAbertas, aoFechar, aoConcluir }: Props) {
@@ -69,7 +69,7 @@ export function ModalFecharCaixa({ caixaId, esperado, comandasAbertas, aoFechar,
           </p>
         )}
 
-        <div className="flex items-end justify-between rounded-2xl bg-fundo p-4">
+        <div className="flex items-end justify-between rounded-2xl bg-superficie-2 p-4">
           <span className="font-semibold text-suave">Esperado na gaveta</span>
           <span className="num text-3xl font-black">{formatarMoeda(esperado)}</span>
         </div>

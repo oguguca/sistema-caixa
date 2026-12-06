@@ -61,7 +61,7 @@ export function ModalAjustes({ comanda, aoFechar }: Props) {
         <EditorAjuste titulo="Desconto" ajuste={desconto} aoMudar={setDesconto} />
         <EditorAjuste titulo="Acréscimo (ex.: taxa de serviço)" ajuste={acrescimo} aoMudar={setAcrescimo} />
 
-        <dl className="num grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 rounded-2xl bg-fundo p-4">
+        <dl className="num grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 rounded-2xl bg-superficie-2 p-4">
           <dt className="text-suave">Subtotal</dt>
           <dd className="text-right">{formatarMoeda(previa.subtotal)}</dd>
           <dt className="text-suave">Desconto</dt>
@@ -81,13 +81,13 @@ function EditorAjuste({ titulo, ajuste, aoMudar }: { titulo: string; ajuste: Aju
     <fieldset className="grid gap-2">
       <legend className="mb-1.5 text-sm font-semibold text-suave">{titulo}</legend>
       <div className="flex gap-2">
-        <div className="flex shrink-0 overflow-hidden rounded-xl border border-borda">
+        <div className="flex shrink-0 gap-1 rounded-full bg-preenchimento p-1">
           {(['valor', 'percentual'] as const).map((tipo) => (
             <button
               key={tipo}
               type="button"
               onClick={() => aoMudar({ tipo, valor: 0 })}
-              className={`min-h-12 w-14 text-lg font-bold ${ajuste.tipo === tipo ? 'bg-destaque text-destaque-texto' : 'bg-superficie-2 text-suave'}`}
+              className={`min-h-10 w-12 rounded-full text-lg font-bold ${ajuste.tipo === tipo ? 'bg-superficie text-texto shadow-cartao dark:bg-[#636366]' : 'text-suave'}`}
             >
               {tipo === 'valor' ? 'R$' : '%'}
             </button>

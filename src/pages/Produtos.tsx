@@ -80,7 +80,7 @@ export default function Produtos() {
         </div>
 
         {produtos.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-borda p-8 text-center text-suave">
+          <div className="rounded-2xl bg-superficie p-8 text-center text-suave">
             <p className="text-lg">Nenhum produto cadastrado ainda.</p>
             <p>Cadastre o primeiro em "Novo produto" ou importe uma planilha.</p>
             <Botao className="mt-4" onClick={carregar}>
@@ -98,7 +98,7 @@ export default function Produtos() {
                   <button
                     type="button"
                     onClick={() => setEditando(p)}
-                    className={`flex w-full items-center gap-3 rounded-xl border border-borda bg-superficie p-3 text-left hover:border-tinta ${
+                    className={`flex w-full items-center gap-3 rounded-2xl bg-superficie p-3 text-left transition-colors hover:bg-preenchimento ${
                       p.ativo ? '' : 'opacity-50'
                     }`}
                   >
@@ -148,8 +148,8 @@ function Chip({ ativo, onClick, children }: { ativo: boolean; onClick: () => voi
     <button
       type="button"
       onClick={onClick}
-      className={`min-h-11 shrink-0 rounded-full border px-4 font-semibold whitespace-nowrap ${
-        ativo ? 'border-tinta bg-destaque text-destaque-texto' : 'border-borda bg-superficie text-texto'
+      className={`min-h-11 shrink-0 rounded-full px-4 font-semibold whitespace-nowrap transition-colors ${
+        ativo ? 'bg-texto text-fundo' : 'bg-superficie text-texto hover:bg-preenchimento'
       }`}
     >
       {children}

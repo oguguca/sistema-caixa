@@ -121,7 +121,7 @@ function CaixaAtual({ caixa, aoVerRelatorio }: { caixa: Caixa; aoVerRelatorio: (
                   type="button"
                   aria-label="Excluir movimentação"
                   onClick={() => excluir(m)}
-                  className="flex h-10 w-10 items-center justify-center rounded-lg text-suave hover:text-perigo"
+                  className="flex h-10 w-10 items-center justify-center rounded-full text-suave hover:text-perigo"
                 >
                   <Trash2 size={18} />
                 </button>
@@ -166,7 +166,7 @@ function Historico({ aoAbrir }: { aoAbrir: (id: number) => void }) {
                 <button
                   type="button"
                   onClick={() => aoAbrir(c.id!)}
-                  className="num flex w-full items-center gap-3 rounded-xl px-2 py-3 text-left hover:bg-superficie-2"
+                  className="num flex w-full items-center gap-3 rounded-xl px-2 py-3 text-left hover:bg-preenchimento"
                 >
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold">{formatarDataHora(c.abertoEm)}</span>

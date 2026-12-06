@@ -136,7 +136,7 @@ export function ModalCompra({ produtos, categorias, produtoInicial, aoFechar, ao
           <CampoMoeda valor={valorPago} aoMudar={setValorPago} className="text-2xl font-bold" />
         </Rotulo>
 
-        <details className="rounded-xl border border-borda p-3">
+        <details className="rounded-2xl bg-superficie-2 p-3">
           <summary className="cursor-pointer font-semibold">Custos extras (frete, gelo, embalagem, maquininha)</summary>
           <div className="mt-3 grid grid-cols-2 gap-3">
             <Rotulo texto="Frete">
@@ -154,7 +154,7 @@ export function ModalCompra({ produtos, categorias, produtoInicial, aoFechar, ao
           </div>
         </details>
 
-        <div className="grid gap-1 rounded-2xl bg-fundo p-4">
+        <div className="grid gap-1 rounded-2xl bg-superficie-2 p-4">
           <div className="num flex justify-between text-suave">
             <span>
               {unidades} unidade(s) · custo total {formatarMoeda(custoTotalCompra(dados))}
@@ -184,7 +184,7 @@ export function ModalCompra({ produtos, categorias, produtoInicial, aoFechar, ao
           </label>
         )}
 
-        {erro && <p className="rounded-xl bg-red-600/15 px-3 py-2 font-semibold text-perigo">{erro}</p>}
+        {erro && <p className="rounded-xl bg-perigo/15 px-3 py-2 font-semibold text-perigo">{erro}</p>}
       </form>
     </Modal>
   )

@@ -61,7 +61,7 @@ export function ResumoCaixaView({ resumo, limiteProdutos = 10 }: { resumo: Resum
 
 export function Cartao({ rotulo, valor, destaque, children }: { rotulo: string; valor: string; destaque?: boolean; children?: ReactNode }) {
   return (
-    <div className="rounded-2xl border border-borda bg-superficie p-4">
+    <div className="rounded-2xl bg-superficie p-4">
       <div className="text-sm font-semibold text-suave">{rotulo}</div>
       <div className={`num mt-1 text-3xl font-black ${destaque ? 'text-tinta' : ''}`}>{valor}</div>
       {children}

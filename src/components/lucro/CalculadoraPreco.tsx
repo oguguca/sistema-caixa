@@ -34,9 +34,9 @@ interface Props {
 }
 
 const CORES: Record<NivelMargem, string> = {
-  baixa: 'border-red-600 bg-red-600/15 text-perigo',
+  baixa: 'border-perigo bg-perigo/15 text-perigo',
   media: 'border-yellow-500 bg-yellow-500/15 text-alerta',
-  boa: 'border-green-600 bg-green-600/15 text-sucesso',
+  boa: 'border-sucesso bg-sucesso/15 text-sucesso',
 }
 
 const ROTULOS: Record<NivelMargem, string> = {

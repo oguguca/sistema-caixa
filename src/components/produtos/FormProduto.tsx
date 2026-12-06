@@ -191,7 +191,7 @@ export function FormProduto({ produto, categorias, categoriaInicial, aoFechar }:
           Ativo (aparece no caixa)
         </label>
 
-        {erro && <p className="rounded-xl bg-red-600/15 px-3 py-2 font-semibold text-perigo">{erro}</p>}
+        {erro && <p className="rounded-xl bg-perigo/15 px-3 py-2 font-semibold text-perigo">{erro}</p>}
       </form>
     </Modal>
   )

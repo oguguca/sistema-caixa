@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Cabecalho } from '../components/Cabecalho'
+import { Segmentado } from '../components/Segmentado'
 import { CalculadoraPreco, type EntradaCalculadora } from '../components/lucro/CalculadoraPreco'
 import { ListaCompras } from '../components/lucro/ListaCompras'
 import { RelatorioLucro } from '../components/lucro/RelatorioLucro'
@@ -38,22 +39,13 @@ export default function Lucro() {
     <div className="pb-6">
       <Cabecalho titulo="Lucro e Economia" />
       <div className="grid max-w-6xl gap-4 px-4 md:px-6">
-        <div className="flex gap-2 overflow-x-auto" role="tablist">
-          {ABAS.map((a) => (
-            <button
-              key={a.id}
-              type="button"
-              role="tab"
-              aria-selected={aba === a.id}
-              onClick={() => setAba(a.id)}
-              className={`min-h-12 shrink-0 rounded-xl px-5 text-base font-bold ${
-                aba === a.id ? 'bg-destaque text-destaque-texto' : 'border border-borda bg-superficie'
-              }`}
-            >
-              {a.rotulo}
-            </button>
-          ))}
-        </div>
+        <Segmentado
+          rotulo="Seção do lucro"
+          className="max-w-xl"
+          valor={aba}
+          aoMudar={setAba}
+          opcoes={ABAS.map((a) => ({ valor: a.id, rotulo: a.rotulo }))}
+        />
 
         {aba === 'precificacao' && (
           <CalculadoraPreco key={entrada.chave} produtos={produtos} categorias={categorias} inicial={entrada.dados} />

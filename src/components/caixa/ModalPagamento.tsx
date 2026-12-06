@@ -99,12 +99,12 @@ export function ModalPagamento({ comanda, totais, aoFechar, aoConcluir }: Props)
           finalizar()
         }}
       >
-        <div className="flex items-end justify-between gap-3 rounded-2xl bg-fundo p-4">
+        <div className="flex items-end justify-between gap-3 rounded-2xl bg-superficie-2 p-4">
           <span className="text-lg font-semibold text-suave">Total</span>
           <span className="num text-5xl font-black">{formatarMoeda(total)}</span>
         </div>
 
-        <div className="grid gap-2 rounded-2xl border border-borda p-3">
+        <div className="grid gap-2 rounded-2xl bg-superficie-2 p-3">
           <div className="flex items-center justify-between gap-2">
             <span className="flex items-center gap-2 font-semibold">
               <Users size={20} /> Dividir entre
@@ -140,7 +140,7 @@ export function ModalPagamento({ comanda, totais, aoFechar, aoConcluir }: Props)
         </div>
 
         {entradas.length > 0 && (
-          <div className="grid gap-2 rounded-2xl border border-borda p-3">
+          <div className="grid gap-2 rounded-2xl bg-superficie-2 p-3">
             {entradas.map((e, i) => (
               <div key={i} className="flex items-center justify-between gap-2">
                 <span className="flex items-center gap-2 font-semibold">
@@ -152,7 +152,7 @@ export function ModalPagamento({ comanda, totais, aoFechar, aoConcluir }: Props)
                     type="button"
                     aria-label="Remover pagamento"
                     onClick={() => setEntradas(entradas.filter((_, j) => j !== i))}
-                    className="flex h-10 w-10 items-center justify-center rounded-lg text-suave hover:text-perigo"
+                    className="flex h-10 w-10 items-center justify-center rounded-full text-suave hover:text-perigo"
                   >
                     <X size={18} />
                   </button>
@@ -174,7 +174,7 @@ export function ModalPagamento({ comanda, totais, aoFechar, aoConcluir }: Props)
               role="radio"
               aria-checked={forma === f.forma}
               onClick={() => trocarForma(f.forma)}
-              className={`flex min-h-18 flex-col items-center justify-center gap-1 rounded-2xl border-2 text-sm font-bold ${
+              className={`flex min-h-18 flex-col items-center justify-center gap-1 rounded-2xl text-sm font-semibold transition-colors ${
                 forma === f.forma ? 'border-tinta bg-destaque/15 text-texto' : 'border-borda text-suave'
               }`}
             >
@@ -213,14 +213,14 @@ export function ModalPagamento({ comanda, totais, aoFechar, aoConcluir }: Props)
           <Destaque cor="perigo" rotulo="Falta" valor={resultado.falta} />
         ) : null}
 
-        {erro && <p className="rounded-xl bg-red-600/15 px-3 py-2 font-semibold text-perigo">{erro}</p>}
+        {erro && <p className="rounded-xl bg-perigo/15 px-3 py-2 font-semibold text-perigo">{erro}</p>}
       </form>
     </Modal>
   )
 }
 
 function Destaque({ cor, rotulo, valor }: { cor: 'sucesso' | 'perigo'; rotulo: string; valor: number }) {
-  const classes = cor === 'sucesso' ? 'bg-green-600/15 text-sucesso' : 'bg-red-600/15 text-perigo'
+  const classes = cor === 'sucesso' ? 'bg-sucesso/15 text-sucesso' : 'bg-perigo/15 text-perigo'
   return (
     <div className={`flex items-center justify-between gap-3 rounded-2xl px-4 py-3 ${classes}`} aria-live="polite">
       <span className="text-2xl font-bold uppercase">{rotulo}</span>

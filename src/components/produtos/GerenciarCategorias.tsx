@@ -65,7 +65,7 @@ export function GerenciarCategorias({ categorias, produtos, aoFechar }: Props) {
     <Modal aberto aoFechar={aoFechar} titulo="Categorias" largura="max-w-2xl" rodape={<Botao onClick={aoFechar}>Pronto</Botao>}>
       <ul className="grid gap-3">
         {categorias.map((c, i) => (
-          <li key={c.id} className="grid gap-2 rounded-xl border border-borda p-3">
+          <li key={c.id} className="grid gap-2 rounded-2xl bg-superficie-2 p-3">
             <div className="flex items-center gap-2">
               <div className="flex flex-col">
                 <button
@@ -73,7 +73,7 @@ export function GerenciarCategorias({ categorias, produtos, aoFechar }: Props) {
                   aria-label="Mover para cima"
                   disabled={i === 0}
                   onClick={() => moverCategoria(c.id!, -1)}
-                  className="rounded-lg p-1 text-suave hover:bg-superficie-2 disabled:opacity-20"
+                  className="rounded-full p-1 text-suave hover:bg-preenchimento disabled:opacity-20"
                 >
                   <ChevronUp size={22} />
                 </button>
@@ -82,7 +82,7 @@ export function GerenciarCategorias({ categorias, produtos, aoFechar }: Props) {
                   aria-label="Mover para baixo"
                   disabled={i === categorias.length - 1}
                   onClick={() => moverCategoria(c.id!, 1)}
-                  className="rounded-lg p-1 text-suave hover:bg-superficie-2 disabled:opacity-20"
+                  className="rounded-full p-1 text-suave hover:bg-preenchimento disabled:opacity-20"
                 >
                   <ChevronDown size={22} />
                 </button>
@@ -112,7 +112,7 @@ export function GerenciarCategorias({ categorias, produtos, aoFechar }: Props) {
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-sm text-suave">Ordem no caixa:</span>
                   {grupos.map((g, j) => (
-                    <span key={g} className="flex items-center rounded-xl border border-borda bg-fundo">
+                    <span key={g} className="flex items-center rounded-full bg-preenchimento">
                       <button
                         type="button"
                         aria-label={`Mover ${g} para a esquerda`}
