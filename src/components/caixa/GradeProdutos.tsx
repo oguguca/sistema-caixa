@@ -1,5 +1,6 @@
 import { useMemo, useState, type RefObject } from 'react'
 import { Search, X } from 'lucide-react'
+import { BotaoAjuda } from '../Tutorial'
 import type { Categoria, Produto } from '../../db/tipos'
 import { corDoProduto } from '../../utils/cores'
 import { formatarMoeda } from '../../utils/dinheiro'
@@ -33,10 +34,7 @@ export function GradeProdutos({ produtos, categorias, quantidades, aoTocar, refB
 
   const ativos = useMemo(() => produtos.filter((p) => p.ativo), [produtos])
   const mapaCategorias = useMemo(() => new Map(categorias.map((c) => [c.id!, c])), [categorias])
-  const abas = useMemo(
-    () => categorias.filter((c) => ativos.some((p) => p.categoriaId === c.id)),
-    [categorias, ativos],
-  )
+  const abas = useMemo(() => categorias.filter((c) => ativos.some((p) => p.categoriaId === c.id)), [categorias, ativos])
 
   // Aba salva que não existe mais (categoria apagada, sem vendas) volta para "Todos".
   const abaValida =
@@ -80,34 +78,37 @@ export function GradeProdutos({ produtos, categorias, quantidades, aoTocar, refB
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="grid gap-2 px-3 pt-3 md:px-4">
-        <div className="relative">
-          <Search className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-suave" size={20} />
-          <input
-            ref={refBusca}
-            type="search"
-            value={busca}
-            onChange={(e) => setBusca(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') lancarPelaBusca()
-              if (e.key === 'Escape' && busca) {
-                e.stopPropagation()
-                setBusca('')
-              }
-            }}
-            placeholder="Buscar produto ou código  ( / )"
-            className={`${classeCampo.replace('rounded-xl', 'rounded-full')} pr-11 pl-10`}
-            enterKeyHint="go"
-          />
-          {busca && (
-            <button
-              type="button"
-              aria-label="Limpar busca"
-              onClick={() => setBusca('')}
-              className="absolute top-1/2 right-1 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-suave"
-            >
-              <X size={20} />
-            </button>
-          )}
+        <div className="flex items-center gap-2">
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-suave" size={20} />
+            <input
+              ref={refBusca}
+              type="search"
+              value={busca}
+              onChange={(e) => setBusca(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') lancarPelaBusca()
+                if (e.key === 'Escape' && busca) {
+                  e.stopPropagation()
+                  setBusca('')
+                }
+              }}
+              placeholder="Buscar produto ou código  ( / )"
+              className={`${classeCampo.replace('rounded-xl', 'rounded-full')} pr-11 pl-10`}
+              enterKeyHint="go"
+            />
+            {busca && (
+              <button
+                type="button"
+                aria-label="Limpar busca"
+                onClick={() => setBusca('')}
+                className="absolute top-1/2 right-1 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-suave"
+              >
+                <X size={20} />
+              </button>
+            )}
+          </div>
+          <BotaoAjuda />
         </div>
 
         {!busca && (
@@ -148,42 +149,44 @@ export function GradeProdutos({ produtos, categorias, quantidades, aoTocar, refB
             {secoes.map((secao) => (
               <section key={secao.chave} className="grid gap-2">
                 {secao.titulo && (
-                  <h3 className="px-1 text-[13px] font-semibold tracking-wide text-suave uppercase">
-                    {secao.titulo}
-                  </h3>
+                  <h3 className="px-1 text-[13px] font-semibold tracking-wide text-suave uppercase">{secao.titulo}</h3>
                 )}
                 <div className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-3">
                   {secao.produtos.map((p) => {
-              const qtd = quantidades.get(p.id!) ?? 0
-              return (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => aoTocar(p)}
-                  className={`relative flex flex-col gap-2 rounded-[22px] p-3.5 text-left text-white shadow-sm ring-1 ring-black/5 ring-inset transition-transform select-none motion-safe:active:scale-95 ${
-                    p.foto ? 'aspect-square justify-end' : 'min-h-26 justify-between'
-                  }`}
-                  style={{ backgroundColor: corDoProduto(p.cor, mapaCategorias.get(p.categoriaId)?.cor) }}
-                >
-                  {p.foto && (
-                    // Foto ao fundo; o degradê escuro embaixo mantém nome e preço legíveis.
-                    <span aria-hidden className="absolute inset-0 overflow-hidden rounded-[22px]">
-                      <img src={p.foto} alt="" className="h-full w-full object-cover" draggable={false} />
-                      <span className="absolute inset-x-0 bottom-0 h-3/4 bg-linear-to-t from-black/85 via-black/45 to-transparent" />
-                    </span>
-                  )}
-                  <span className={`relative text-base leading-tight font-bold ${p.foto ? 'line-clamp-2' : 'line-clamp-3'}`}>
-                    {p.nome}
-                  </span>
-                  <span className="num relative text-lg font-extrabold">{formatarMoeda(p.preco)}</span>
-                  {qtd > 0 && (
-                    <span className="num absolute -top-2 -right-2 flex h-8 min-w-8 items-center justify-center rounded-full bg-white px-2 text-base font-black text-gray-900 shadow-lg ring-2 ring-black/20">
-                      {qtd}
-                    </span>
-                  )}
-                </button>
-              )
-            })}
+                    const qtd = quantidades.get(p.id!) ?? 0
+                    return (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() => aoTocar(p)}
+                        className={`relative flex flex-col gap-2 rounded-[22px] p-3.5 text-left text-white shadow-sm ring-1 ring-black/5 ring-inset transition-transform select-none motion-safe:active:scale-95 ${
+                          p.foto ? 'aspect-square justify-end' : 'min-h-26 justify-between'
+                        }`}
+                        style={{
+                          backgroundColor: corDoProduto(p.cor, mapaCategorias.get(p.categoriaId)?.cor),
+                        }}
+                      >
+                        {p.foto && (
+                          // Foto ao fundo; o degradê escuro embaixo mantém nome e preço legíveis.
+                          <span aria-hidden className="absolute inset-0 overflow-hidden rounded-[22px]">
+                            <img src={p.foto} alt="" className="h-full w-full object-cover" draggable={false} />
+                            <span className="absolute inset-x-0 bottom-0 h-3/4 bg-linear-to-t from-black/85 via-black/45 to-transparent" />
+                          </span>
+                        )}
+                        <span
+                          className={`relative text-base leading-tight font-bold ${p.foto ? 'line-clamp-2' : 'line-clamp-3'}`}
+                        >
+                          {p.nome}
+                        </span>
+                        <span className="num relative text-lg font-extrabold">{formatarMoeda(p.preco)}</span>
+                        {qtd > 0 && (
+                          <span className="num absolute -top-2 -right-2 flex h-8 min-w-8 items-center justify-center rounded-full bg-white px-2 text-base font-black text-gray-900 shadow-lg ring-2 ring-black/20">
+                            {qtd}
+                          </span>
+                        )}
+                      </button>
+                    )
+                  })}
                 </div>
               </section>
             ))}
@@ -194,7 +197,17 @@ export function GradeProdutos({ produtos, categorias, quantidades, aoTocar, refB
   )
 }
 
-function Aba({ ativa, cor, onClick, children }: { ativa: boolean; cor?: string; onClick: () => void; children: string }) {
+function Aba({
+  ativa,
+  cor,
+  onClick,
+  children,
+}: {
+  ativa: boolean
+  cor?: string
+  onClick: () => void
+  children: string
+}) {
   return (
     <button
       type="button"

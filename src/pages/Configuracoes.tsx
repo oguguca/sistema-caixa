@@ -1,14 +1,19 @@
+import { GraduationCap } from 'lucide-react'
+import { useAvisar } from '../components/Avisos'
+import { Botao } from '../components/Botao'
 import { Cabecalho } from '../components/Cabecalho'
 import { CampoNumero, Rotulo } from '../components/Campo'
 import { Secao } from '../components/Secao'
 import { SecaoBackup } from '../components/SecaoBackup'
 import { salvarConfig, useConfig } from '../db/config'
 import { Segmentado } from '../components/Segmentado'
+import { reverTutoriais } from '../components/Tutorial'
 
 const limitar = (v: number, min: number, max: number) => Math.min(Math.max(v, min), max)
 
 export default function Configuracoes() {
   const config = useConfig()
+  const avisar = useAvisar()
 
   return (
     <div className="pb-6">
@@ -67,6 +72,23 @@ export default function Configuracoes() {
             ]}
           />
           <p className="text-sm text-suave">Automático segue o tema claro ou escuro do aparelho.</p>
+        </Secao>
+
+        <Secao titulo="Tutoriais">
+          <p className="text-suave">
+            Cada tela mostra um passo a passo na primeira vez que é aberta. Para rever, toque no botão "?" da tela ou
+            mostre todos de novo.
+          </p>
+          <div>
+            <Botao
+              onClick={() => {
+                reverTutoriais()
+                avisar('Os tutoriais vão aparecer de novo ao abrir cada tela.')
+              }}
+            >
+              <GraduationCap size={20} /> Mostrar tutoriais de novo
+            </Botao>
+          </div>
         </Secao>
 
         <Secao titulo="Atalhos de teclado (tela do Caixa)">

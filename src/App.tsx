@@ -1,4 +1,5 @@
 import { Layout } from './components/Layout'
+import { TutorialDaTela } from './components/Tutorial'
 import { useRota } from './hooks/useRota'
 import { useTema } from './hooks/useTema'
 import Caixa from './pages/Caixa'
@@ -21,7 +22,9 @@ export default function App() {
   const Pagina = PAGINAS[rota]
   return (
     <Layout rota={rota} navegar={navegar}>
-      <Pagina />
+      <TutorialDaTela key={rota} tela={rota}>
+        <Pagina />
+      </TutorialDaTela>
     </Layout>
   )
 }
