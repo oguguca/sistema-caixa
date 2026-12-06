@@ -90,10 +90,13 @@ export function CalculadoraPreco({ produtos, categorias, inicial }: Props) {
   }
 
   const aplicado = produto && produto.preco === preco && produto.custo === custo
+  // Sem custo ou sem preço a margem não diz nada: o cartão fica neutro em vez de alertar.
+  const temDados = custo > 0 && preco > 0
+  const sugestoes = temDados ? precosArredondados(preco) : []
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[1fr_22rem]">
-      <div className="grid content-start gap-4">
+    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_24rem] 2xl:grid-cols-[minmax(0,1fr)_28rem]">
+      <div className="grid gap-5">
         <Secao titulo="Produto e custo">
           <SeletorProduto
             produtos={produtos}
@@ -104,12 +107,12 @@ export function CalculadoraPreco({ produtos, categorias, inicial }: Props) {
             aria-label="Produto"
           />
           {produto && (
-            <p className="num text-sm text-suave">
-              No cadastro: preço {formatarMoeda(produto.preco)}, custo {formatarMoeda(produto.custo)}, margem{' '}
+            <p className="num rounded-xl bg-superficie-2 px-3 py-2 text-sm text-suave">
+              No cadastro: preço {formatarMoeda(produto.preco)} · custo {formatarMoeda(produto.custo)} · margem{' '}
               {formatarPercentual(calcMargem(produto.preco, produto.custo))}
             </p>
           )}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid gap-4 sm:grid-cols-2">
             <Rotulo texto="Custo por unidade">
               <CampoMoeda valor={custo} aoMudar={setCusto} />
             </Rotulo>
@@ -120,22 +123,32 @@ export function CalculadoraPreco({ produtos, categorias, inicial }: Props) {
         </Secao>
 
         <Secao titulo="Preço e lucro">
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-3">
             <Rotulo texto="Preço de venda">
-              <CampoMoeda valor={preco} aoMudar={setPreco} className="text-2xl font-bold" />
+              <CampoMoeda valor={preco} aoMudar={setPreco} className="font-bold" />
             </Rotulo>
             <Rotulo texto="Margem (sobre o preço)">
-              <CampoNumero valor={Number.isFinite(margem) ? Number(margem.toFixed(1)) : 0} aoMudar={definirMargem} sufixo="%" casas={1} />
+              <CampoNumero
+                valor={Number.isFinite(margem) ? Number(margem.toFixed(1)) : 0}
+                aoMudar={definirMargem}
+                sufixo="%"
+                casas={1}
+              />
             </Rotulo>
             <Rotulo texto="Markup (sobre o custo)">
-              <CampoNumero valor={Number.isFinite(markup) ? Number(markup.toFixed(1)) : 0} aoMudar={definirMarkup} sufixo="%" casas={1} />
+              <CampoNumero
+                valor={Number.isFinite(markup) ? Number(markup.toFixed(1)) : 0}
+                aoMudar={definirMarkup}
+                sufixo="%"
+                casas={1}
+              />
             </Rotulo>
           </div>
 
-          <label className="grid gap-2">
-            <span className="flex justify-between text-sm font-semibold text-suave">
-              <span>Ajuste rápido da margem</span>
-              <span className="num">{formatarPercentual(margem)}</span>
+          <label className={`grid gap-2 rounded-2xl bg-superficie-2 p-4 ${custo <= 0 ? 'opacity-60' : ''}`}>
+            <span className="flex items-center justify-between gap-3">
+              <span className="text-sm font-semibold text-suave">Ajuste rápido da margem</span>
+              <span className="num text-lg font-bold">{temDados ? formatarPercentual(margem) : '—'}</span>
             </span>
             <input
               type="range"
@@ -145,65 +158,95 @@ export function CalculadoraPreco({ produtos, categorias, inicial }: Props) {
               value={Number.isFinite(margem) ? Math.min(Math.max(margem, 0), 80) : 0}
               onChange={(e) => definirMargem(Number(e.target.value))}
               disabled={custo <= 0}
-              className="h-10 w-full accent-amber-500"
+              className="h-8 w-full accent-amber-500"
             />
+            <span className="num flex justify-between text-xs text-suave" aria-hidden>
+              <span>0%</span>
+              <span>40%</span>
+              <span>80%</span>
+            </span>
+            {custo <= 0 && <span className="text-sm text-suave">Informe o custo para usar o ajuste.</span>}
           </label>
 
-          <div className="flex flex-wrap gap-2">
-            <Botao tamanho="sm" onClick={() => definirMargem(config.margemPadrao)} disabled={custo <= 0}>
-              Margem padrão ({formatarPercentual(config.margemPadrao)})
-            </Botao>
-            {precosArredondados(preco).map((p) => (
-              <Botao key={p} tamanho="sm" variante={p === preco ? 'primario' : 'secundario'} onClick={() => setPreco(p)}>
-                <span className="num">
-                  {formatarMoeda(p)} <span className="opacity-70">({formatarPercentual(calcMargem(p, custo, taxa))})</span>
-                </span>
+          <div className="grid gap-2">
+            <span className="px-1 text-sm font-medium text-suave">Sugestões de preço</span>
+            <div className="flex flex-wrap gap-2">
+              <Botao tamanho="sm" onClick={() => definirMargem(config.margemPadrao)} disabled={custo <= 0}>
+                Margem padrão ({formatarPercentual(config.margemPadrao)})
               </Botao>
-            ))}
+              {sugestoes.map((p) => (
+                <Botao
+                  key={p}
+                  tamanho="sm"
+                  variante={p === preco ? 'primario' : 'secundario'}
+                  onClick={() => setPreco(p)}
+                >
+                  <span className="num">
+                    {formatarMoeda(p)}{' '}
+                    <span className="opacity-70">({formatarPercentual(calcMargem(p, custo, taxa))})</span>
+                  </span>
+                </Botao>
+              ))}
+            </div>
           </div>
         </Secao>
       </div>
 
-      <div className="grid content-start gap-4">
-        <div className={`grid gap-1 rounded-2xl border-2 p-4 ${CORES[nivel]}`} aria-live="polite">
-          <span className="text-sm font-bold uppercase">{ROTULOS[nivel]}</span>
-          <span className="num text-5xl font-black">{formatarPercentual(margem)}</span>
-          <span className="text-sm">de margem sobre o preço de venda</span>
+      <div className="grid gap-5 lg:sticky lg:top-6">
+        <div
+          className={`grid gap-1 rounded-[22px] border-2 p-5 ${
+            temDados ? CORES[nivel] : 'border-transparent bg-superficie text-suave'
+          }`}
+          aria-live="polite"
+        >
+          <span className="text-sm font-bold tracking-wide uppercase">{temDados ? ROTULOS[nivel] : 'Margem'}</span>
+          <span className="num text-5xl leading-tight font-black">{temDados ? formatarPercentual(margem) : '—'}</span>
+          <span className="text-sm">
+            {temDados ? 'de margem sobre o preço de venda' : 'Informe o custo e o preço de venda para ver a margem.'}
+          </span>
         </div>
 
         <Secao titulo="Resultado">
-          <dl className="num grid grid-cols-[1fr_auto] gap-x-4 gap-y-2">
-            <dt className="text-suave">Preço</dt>
-            <dd className="text-right font-bold">{formatarMoeda(preco)}</dd>
-            <dt className="text-suave">Custo</dt>
-            <dd className="text-right">− {formatarMoeda(custo)}</dd>
+          <dl className="num grid">
+            <Linha rotulo="Preço" valor={formatarMoeda(preco)} forte />
+            <Linha rotulo="Custo" valor={`− ${formatarMoeda(custo)}`} />
             {taxa > 0 && (
-              <>
-                <dt className="text-suave">Maquininha ({formatarPercentual(taxa)})</dt>
-                <dd className="text-right">− {formatarMoeda(preco - custo - lucro)}</dd>
-              </>
+              <Linha
+                rotulo={`Maquininha (${formatarPercentual(taxa)})`}
+                valor={`− ${formatarMoeda(preco - custo - lucro)}`}
+              />
             )}
-            <dt className="border-t border-borda pt-2 font-bold">Lucro por unidade</dt>
-            <dd className={`border-t border-borda pt-2 text-right text-xl font-black ${lucro < 0 ? 'text-perigo' : ''}`}>
-              {formatarMoeda(lucro)}
-            </dd>
-            <dt className="text-suave">Markup</dt>
-            <dd className="text-right">{formatarPercentual(markup)}</dd>
+            <div className="flex items-center justify-between gap-4 border-t border-borda py-3">
+              <dt className="font-bold">Lucro por unidade</dt>
+              <dd className={`text-2xl font-black ${lucro < 0 ? 'text-perigo' : ''}`}>{formatarMoeda(lucro)}</dd>
+            </div>
+            <Linha rotulo="Markup" valor={temDados ? formatarPercentual(markup) : '—'} />
           </dl>
-          <div className="grid grid-cols-[1fr_7rem] items-end gap-3">
-            <span className="text-suave">Unidades do lote</span>
-            <CampoNumero valor={unidades} aoMudar={(v) => setUnidades(Math.max(0, Math.round(v)))} casas={0} aria-label="Unidades do lote" />
-          </div>
-          <div className="flex items-end justify-between">
-            <span className="font-bold">Lucro do lote</span>
-            <span className={`num text-2xl font-black ${lucro < 0 ? 'text-perigo' : 'text-sucesso'}`}>
-              {formatarMoeda(lucro * unidades)}
-            </span>
+
+          <div className="grid gap-3 rounded-2xl bg-superficie-2 p-4">
+            <label className="flex items-center justify-between gap-4">
+              <span className="whitespace-nowrap text-suave">Unidades do lote</span>
+              <div className="w-24 shrink-0">
+                <CampoNumero valor={unidades} aoMudar={(v) => setUnidades(Math.max(0, Math.round(v)))} casas={0} />
+              </div>
+            </label>
+            <div className="flex items-center justify-between gap-4">
+              <span className="font-bold">Lucro do lote</span>
+              <span className={`num text-2xl font-black ${lucro < 0 ? 'text-perigo' : 'text-sucesso'}`}>
+                {formatarMoeda(lucro * unidades)}
+              </span>
+            </div>
           </div>
         </Secao>
 
         {produto && (
-          <Botao variante="primario" tamanho="lg" onClick={aplicar} disabled={aplicado || preco <= 0}>
+          <Botao
+            variante="primario"
+            tamanho="lg"
+            className="w-full"
+            onClick={aplicar}
+            disabled={aplicado || preco <= 0}
+          >
             {aplicado ? (
               <>
                 <CheckCircle2 size={22} /> Preço aplicado
@@ -214,6 +257,16 @@ export function CalculadoraPreco({ produtos, categorias, inicial }: Props) {
           </Botao>
         )}
       </div>
+    </div>
+  )
+}
+
+/** Linha do resultado: rótulo à esquerda, valor alinhado à direita, separadas por uma linha fina. */
+function Linha({ rotulo, valor, forte }: { rotulo: string; valor: string; forte?: boolean }) {
+  return (
+    <div className="flex items-center justify-between gap-4 border-t border-borda py-2.5 first:border-t-0 first:pt-0">
+      <dt className="text-suave">{rotulo}</dt>
+      <dd className={forte ? 'font-bold' : ''}>{valor}</dd>
     </div>
   )
 }
