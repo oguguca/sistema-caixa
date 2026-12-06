@@ -1,7 +1,4 @@
-import { db } from './banco'
-
-const TABELAS = ['categorias', 'produtos', 'comandas', 'vendas', 'caixas', 'movimentos', 'compras', 'config'] as const
-type NomeTabela = (typeof TABELAS)[number]
+import { apagarTudo, db, TABELAS, type NomeTabela } from './banco'
 
 export interface ArquivoBackup {
   app: 'sistema-caixa'
@@ -35,7 +32,7 @@ export async function restaurarBackup(backup: ArquivoBackup): Promise<void> {
   await db.transaction('rw', db.tables, async () => {
     for (const nome of TABELAS) {
       const tabela = db.table(nome)
-      await tabela.clear()
+      await apagarTudo(tabela)
       await tabela.bulkAdd(backup.tabelas[nome])
     }
   })

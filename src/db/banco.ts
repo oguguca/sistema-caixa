@@ -1,10 +1,14 @@
-import Dexie, { type EntityTable } from 'dexie'
+import Dexie, { type EntityTable, type Table } from 'dexie'
 import type { Caixa, Categoria, Comanda, Compra, Configuracoes, Movimento, Produto, Venda } from './tipos'
 
 export interface RegistroConfig {
   chave: 'geral'
   valor: Configuracoes
 }
+
+/** Tabelas com dados do comércio. Todas são sincronizadas com a nuvem. */
+export const TABELAS = ['categorias', 'produtos', 'comandas', 'vendas', 'caixas', 'movimentos', 'compras', 'config'] as const
+export type NomeTabela = (typeof TABELAS)[number]
 
 export class BancoCaixa extends Dexie {
   categorias!: EntityTable<Categoria, 'id'>
@@ -28,7 +32,38 @@ export class BancoCaixa extends Dexie {
       compras: '++id, produtoId, data',
       config: 'chave',
     })
+    // sincPendente = 1 marca o registro alterado no aparelho que ainda não foi para a nuvem.
+    this.version(2).stores({
+      categorias: '++id, nome, ordem, sincPendente',
+      produtos: '++id, nome, categoriaId, codigo, sincPendente',
+      comandas: '++id, abertaEm, sincPendente',
+      vendas: '++id, caixaId, criadaEm, sincPendente',
+      caixas: '++id, status, abertoEm, sincPendente',
+      movimentos: '++id, caixaId, criadoEm, sincPendente',
+      compras: '++id, produtoId, data, sincPendente',
+      config: 'chave, sincPendente',
+    })
   }
 }
 
-export const db = new BancoCaixa()
+/** Nome do banco local de cada conta: dois donos no mesmo aparelho não misturam dados. */
+export const nomeBancoDoUsuario = (usuarioId: string) => `sistema-caixa-${usuarioId}`
+
+/**
+ * Banco em uso. Começa no banco antigo (sem conta) e passa para o banco da conta no login,
+ * antes de o app aparecer na tela.
+ */
+export let db = new BancoCaixa()
+
+export function usarBanco(banco: BancoCaixa) {
+  if (db !== banco) db.close()
+  db = banco
+}
+
+/**
+ * Apaga todos os registros da tabela um a um (em vez de clear()), para a exclusão também chegar à nuvem.
+ * Use dentro de uma transação que inclua a tabela.
+ */
+export async function apagarTudo(tabela: Table) {
+  await tabela.bulkDelete(await tabela.toCollection().primaryKeys())
+}

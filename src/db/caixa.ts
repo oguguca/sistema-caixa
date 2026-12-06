@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { calcularFechamento } from '../utils/fechamento'
-import { db } from './banco'
+import { apagarTudo, db } from './banco'
 import type { Caixa, Movimento, Venda } from './tipos'
 
 /** Caixa aberto no momento: `null` se fechado, `undefined` enquanto carrega. */
@@ -119,6 +119,6 @@ export async function contarMovimentacao(): Promise<ContagemMovimentacao> {
  */
 export async function limparMovimentacao(): Promise<void> {
   await db.transaction('rw', db.vendas, db.caixas, db.movimentos, db.comandas, async () => {
-    await Promise.all([db.vendas.clear(), db.caixas.clear(), db.movimentos.clear(), db.comandas.clear()])
+    await Promise.all([db.vendas, db.caixas, db.movimentos, db.comandas].map(apagarTudo))
   })
 }
