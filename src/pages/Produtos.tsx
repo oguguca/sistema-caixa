@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { ArrowDownUp, Check, CheckSquare, Plus, Search, Sparkles, Tags, Trash2, X } from 'lucide-react'
+import { ArrowDownUp, Check, CheckSquare, Plus, Search, Tags, Trash2, X } from 'lucide-react'
 import { useAvisar } from '../components/Avisos'
 import { Botao } from '../components/Botao'
 import { Cabecalho } from '../components/Cabecalho'
@@ -9,7 +9,6 @@ import { FormProduto } from '../components/produtos/FormProduto'
 import { GerenciarCategorias } from '../components/produtos/GerenciarCategorias'
 import { ImportarExportar } from '../components/produtos/ImportarExportar'
 import { excluirProdutos, useCategorias, useProdutos } from '../db/produtos'
-import { carregarExemplos } from '../db/seed'
 import type { Produto } from '../db/tipos'
 import { corDoProduto } from '../utils/cores'
 import { formatarMoeda } from '../utils/dinheiro'
@@ -29,11 +28,6 @@ export default function Produtos() {
   // Modo seleção: tocar marca o produto em vez de abrir a edição.
   const [selecionando, setSelecionando] = useState(false)
   const [selecionados, setSelecionados] = useState<Set<number>>(new Set())
-
-  const carregar = async () => {
-    const { criados } = await carregarExemplos()
-    avisar(`${criados} produtos de exemplo carregados`)
-  }
 
   const mapaCategorias = useMemo(() => new Map(categorias.map((c) => [c.id!, c])), [categorias])
 
@@ -147,10 +141,15 @@ export default function Produtos() {
         {produtos.length === 0 ? (
           <div className="rounded-2xl bg-superficie p-8 text-center text-suave">
             <p className="text-lg">Nenhum produto cadastrado ainda.</p>
-            <p>Cadastre o primeiro em "Novo produto" ou importe uma planilha.</p>
-            <Botao className="mt-4" onClick={carregar}>
-              <Sparkles size={20} /> Carregar produtos de exemplo
-            </Botao>
+            <p>Cadastre os produtos que você vende, um a um ou de uma vez por planilha.</p>
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              <Botao variante="primario" onClick={() => setEditando('novo')}>
+                <Plus size={20} /> Novo produto
+              </Botao>
+              <Botao onClick={() => setModal('arquivo')}>
+                <ArrowDownUp size={20} /> Importar planilha
+              </Botao>
+            </div>
           </div>
         ) : visiveis.length === 0 ? (
           <p className="p-6 text-center text-suave">Nenhum produto encontrado.</p>

@@ -46,7 +46,6 @@ Frente de caixa e fechamento de caixa para pequenos comércios: adega, bar, rest
 - Categorias editáveis e reordenáveis, com a ordem dos grupos definida pelo dono.
 - Seleção de vários produtos (ou todos) para excluir de uma vez, em **Produtos → Selecionar**.
 - Importação e exportação em planilha (CSV) ou JSON.
-- Produtos de exemplo de adega/bar para testar.
 
 ## Requisitos
 
@@ -61,7 +60,7 @@ npm run dev
 
 Abra o endereço que aparece no terminal (normalmente http://localhost:5173).
 
-Para testar rápido, vá em **Ajustes → Carregar produtos de exemplo**.
+O sistema começa vazio, sem nenhum produto: cada usuário cadastra os produtos que vende em **Produtos → Novo produto** ou importa uma planilha em **Produtos → Importar/exportar**. Os dados ficam em cada aparelho, então testes feitos no seu computador não aparecem no aparelho do cliente.
 
 ## Scripts
 
