@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import { criarCategoria, excluirProduto, salvarProduto, useProdutos } from '../../db/produtos'
+import { corDoProduto } from '../../utils/cores'
 import { normalizar } from '../../utils/texto'
 import type { Categoria, Produto } from '../../db/tipos'
 import { Botao } from '../Botao'
@@ -9,6 +10,7 @@ import { useAvisar } from '../Avisos'
 import { useConfirmar } from '../Confirmacao'
 import { Modal } from '../Modal'
 import { SeletorCor } from '../SeletorCor'
+import { CampoFoto } from './CampoFoto'
 
 interface Props {
   /** Produto a editar, ou null para cadastrar um novo. */
@@ -31,6 +33,7 @@ export function FormProduto({ produto, categorias, categoriaInicial, aoFechar }:
   const [custo, setCusto] = useState(produto?.custo ?? 0)
   const [codigo, setCodigo] = useState(produto?.codigo ?? '')
   const [cor, setCor] = useState<string | undefined>(produto?.cor)
+  const [foto, setFoto] = useState<string | undefined>(produto?.foto)
   const [ativo, setAtivo] = useState(produto?.ativo ?? true)
   const [erro, setErro] = useState('')
   const [salvando, setSalvando] = useState(false)
@@ -64,6 +67,7 @@ export function FormProduto({ produto, categorias, categoriaInicial, aoFechar }:
         custo,
         codigo,
         cor,
+        foto,
         ativo,
       })
       avisar(produto ? 'Produto atualizado' : 'Produto cadastrado')
@@ -119,6 +123,16 @@ export function FormProduto({ produto, categorias, categoriaInicial, aoFechar }:
         <Rotulo texto="Nome">
           <CampoTexto value={nome} onChange={(e) => setNome(e.target.value)} autoFocus placeholder="Ex.: Cerveja lata 350ml" />
         </Rotulo>
+
+        <div className="flex flex-col gap-1.5">
+          <span className="px-1 text-sm font-medium text-suave">Foto (opcional)</span>
+          <CampoFoto
+            valor={foto}
+            aoMudar={setFoto}
+            cor={corDoProduto(cor, categorias.find((c) => c.id === categoriaId)?.cor)}
+            aoErro={setErro}
+          />
+        </div>
 
         <Rotulo texto="Categoria">
           {novaCategoria !== null ? (

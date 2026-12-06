@@ -27,6 +27,8 @@ export interface Produto {
   codigo?: string
   /** Cor do botão na tela do caixa. */
   cor?: string
+  /** Foto quadrada pequena (data URL) mostrada no botão do caixa. */
+  foto?: string
   ativo: boolean
   criadoEm: number
 }

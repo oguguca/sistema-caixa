@@ -135,11 +135,22 @@ export function GradeProdutos({ produtos, categorias, quantidades, aoTocar, refB
                   key={p.id}
                   type="button"
                   onClick={() => aoTocar(p)}
-                  className="relative flex min-h-26 flex-col justify-between gap-2 rounded-[22px] p-3.5 text-left text-white shadow-sm ring-1 ring-black/5 ring-inset transition-transform select-none motion-safe:active:scale-95"
+                  className={`relative flex flex-col gap-2 rounded-[22px] p-3.5 text-left text-white shadow-sm ring-1 ring-black/5 ring-inset transition-transform select-none motion-safe:active:scale-95 ${
+                    p.foto ? 'aspect-square justify-end' : 'min-h-26 justify-between'
+                  }`}
                   style={{ backgroundColor: corDoProduto(p.cor, mapaCategorias.get(p.categoriaId)?.cor) }}
                 >
-                  <span className="line-clamp-3 text-base leading-tight font-bold">{p.nome}</span>
-                  <span className="num text-lg font-extrabold">{formatarMoeda(p.preco)}</span>
+                  {p.foto && (
+                    // Foto ao fundo; o degradê escuro embaixo mantém nome e preço legíveis.
+                    <span aria-hidden className="absolute inset-0 overflow-hidden rounded-[22px]">
+                      <img src={p.foto} alt="" className="h-full w-full object-cover" draggable={false} />
+                      <span className="absolute inset-x-0 bottom-0 h-3/4 bg-linear-to-t from-black/85 via-black/45 to-transparent" />
+                    </span>
+                  )}
+                  <span className={`relative text-base leading-tight font-bold ${p.foto ? 'line-clamp-2' : 'line-clamp-3'}`}>
+                    {p.nome}
+                  </span>
+                  <span className="num relative text-lg font-extrabold">{formatarMoeda(p.preco)}</span>
                   {qtd > 0 && (
                     <span className="num absolute -top-2 -right-2 flex h-8 min-w-8 items-center justify-center rounded-full bg-white px-2 text-base font-black text-gray-900 shadow-lg ring-2 ring-black/20">
                       {qtd}

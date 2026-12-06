@@ -102,10 +102,14 @@ export default function Produtos() {
                       p.ativo ? '' : 'opacity-50'
                     }`}
                   >
-                    <span
-                      className="h-10 w-2 shrink-0 rounded-full"
-                      style={{ backgroundColor: corDoProduto(p.cor, categoria?.cor) }}
-                    />
+                    {p.foto ? (
+                      <img src={p.foto} alt="" className="h-12 w-12 shrink-0 rounded-xl object-cover" />
+                    ) : (
+                      <span
+                        className="h-10 w-2 shrink-0 rounded-full"
+                        style={{ backgroundColor: corDoProduto(p.cor, categoria?.cor) }}
+                      />
+                    )}
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-lg font-semibold">{p.nome}</span>
                       <span className="block truncate text-sm text-suave">
