@@ -28,6 +28,7 @@ Frente de caixa e fechamento de caixa para pequenos comércios: adega, bar, rest
 - Conferência do valor contado (sobra/falta) e produtos mais vendidos.
 - Lista de vendas do caixa aberto: toque numa venda para corrigir ou cancelar (estorno). Canceladas ficam no histórico e fora dos totais.
 - Histórico de fechamentos, com relatório para imprimir ou exportar em CSV.
+- **Limpar tudo**: zera vendas, caixas, sangrias/suprimentos e comandas (produtos continuam), com confirmação digitando LIMPAR.
 
 **Lucro e economia**
 - Lançamento de compras, inclusive em caixa ou fardo, com frete, gelo e embalagem.
