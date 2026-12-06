@@ -45,6 +45,7 @@ export function PainelComanda({ comanda, totais, topo, ajustes, aoCobrar, aoVolt
           <li className="flex h-full flex-col items-center justify-center gap-2 py-10 text-center text-suave">
             <ReceiptText size={40} />
             <span>Toque nos produtos para lançar.</span>
+            <span className="max-w-60 text-sm">Depois, toque no item para mudar a quantidade (ex.: fardo de 12) ou anotar uma observação.</span>
           </li>
         )}
         {itens.map((item) => (

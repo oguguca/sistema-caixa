@@ -1,4 +1,4 @@
-import { useEffect, useState, type InputHTMLAttributes, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type InputHTMLAttributes, type ReactNode } from 'react'
 import { formatarValor } from '../utils/dinheiro'
 
 export const classeCampo =
@@ -60,9 +60,14 @@ export function CampoNumero({ valor, aoMudar, sufixo, casas = 2, className = '',
   const [texto, setTexto] = useState(() => formatar(valor))
   const [focado, setFocado] = useState(false)
 
-  // Fora de foco, o texto acompanha o valor vindo de fora (ex.: botão "Zerar").
+  // Último valor enviado pela digitação: se o valor mudar por fora (ex.: botão "Zerar" ou "12"),
+  // o texto acompanha mesmo com o campo focado; enquanto a pessoa digita, o texto dela é mantido.
+  const enviado = useRef(valor)
   useEffect(() => {
-    if (!focado) setTexto(formatar(valor))
+    if (!focado || valor !== enviado.current) {
+      setTexto(formatar(valor))
+      enviado.current = valor
+    }
   }, [valor, focado])
 
   return (
@@ -75,14 +80,17 @@ export function CampoNumero({ valor, aoMudar, sufixo, casas = 2, className = '',
           const novo = e.target.value.replace(/[^\d,.]/g, '')
           setTexto(novo)
           const numero = novo === '' ? 0 : Number(novo.replace(',', '.'))
-          if (Number.isFinite(numero)) aoMudar(Number(numero.toFixed(casas)))
+          if (Number.isFinite(numero)) {
+            enviado.current = Number(numero.toFixed(casas))
+            aoMudar(enviado.current)
+          }
         }}
         onFocus={(e) => {
           setFocado(true)
           e.target.select()
         }}
         onBlur={() => setFocado(false)}
-        className={`${classeCampo} num text-right ${sufixo ? 'pr-9' : ''} ${className}`}
+        className={`${classeCampo} num ${/text-(left|center)/.test(className) ? '' : 'text-right'} ${sufixo ? 'pr-9' : ''} ${className}`}
         {...props}
       />
       {sufixo && (

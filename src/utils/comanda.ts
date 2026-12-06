@@ -33,6 +33,12 @@ export function alterarQuantidade(itens: ItemComanda[], uid: string, delta: numb
     .filter((item) => item.quantidade > 0)
 }
 
+/** Define a quantidade de uma vez (ex.: fardo com 12). Zero ou menos remove o item; limite de 999. */
+export function definirQuantidade(itens: ItemComanda[], uid: string, quantidade: number): ItemComanda[] {
+  const qtd = Math.min(999, Math.floor(quantidade))
+  return itens.flatMap((item) => (item.uid !== uid ? [item] : qtd > 0 ? [{ ...item, quantidade: qtd }] : []))
+}
+
 export function removerItem(itens: ItemComanda[], uid: string): ItemComanda[] {
   return itens.filter((item) => item.uid !== uid)
 }

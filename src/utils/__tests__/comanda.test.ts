@@ -5,6 +5,7 @@ import {
   alterarQuantidade,
   calcularTotais,
   definirObservacao,
+  definirQuantidade,
   dividirConta,
   quantidadeTotal,
   removerItem,
@@ -76,5 +77,23 @@ describe('dividirConta', () => {
     expect(dividirConta(1000, 4)).toEqual([250, 250, 250, 250])
     expect(dividirConta(1001, 1)).toEqual([1001])
     expect(dividirConta(500, 0)).toEqual([500])
+  })
+})
+
+describe('definirQuantidade', () => {
+  const itens = adicionarItem(adicionarItem([], cerveja, 'a'), porcao, 'b')
+
+  it('troca a quantidade de uma vez (fardo)', () => {
+    expect(definirQuantidade(itens, 'a', 12)[0].quantidade).toBe(12)
+    expect(definirQuantidade(itens, 'a', 12)[1].quantidade).toBe(1)
+  })
+
+  it('zero remove o item', () => {
+    expect(definirQuantidade(itens, 'a', 0).map((i) => i.uid)).toEqual(['b'])
+  })
+
+  it('ignora casas decimais e limita a 999', () => {
+    expect(definirQuantidade(itens, 'a', 2.7)[0].quantidade).toBe(2)
+    expect(definirQuantidade(itens, 'a', 5000)[0].quantidade).toBe(999)
   })
 })

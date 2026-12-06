@@ -37,6 +37,9 @@ export const lancarProduto = (id: number, produto: Produto) => alterarItens(id, 
 export const alterarQuantidade = (id: number, uid: string, delta: number) =>
   alterarItens(id, (i) => calc.alterarQuantidade(i, uid, delta))
 
+export const definirQuantidade = (id: number, uid: string, quantidade: number) =>
+  alterarItens(id, (i) => calc.definirQuantidade(i, uid, quantidade))
+
 export const removerItem = (id: number, uid: string) => alterarItens(id, (i) => calc.removerItem(i, uid))
 
 export const definirObservacao = (id: number, uid: string, texto: string) =>
