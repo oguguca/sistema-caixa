@@ -10,9 +10,9 @@ interface Aviso {
 }
 
 const CORES: Record<TipoAviso, string> = {
-  sucesso: 'bg-green-600 text-white',
-  erro: 'bg-red-600 text-white',
-  info: 'bg-superficie-2 text-texto border border-borda',
+  sucesso: 'bg-[#1f7a36] text-white',
+  erro: 'bg-[#d70015] text-white',
+  info: 'vidro text-texto',
 }
 
 const Contexto = createContext<Avisar>(() => {})
@@ -33,10 +33,10 @@ export function AvisosProvider({ children }: { children: ReactNode }) {
       {children}
       <div
         aria-live="polite"
-        className="pointer-events-none fixed inset-x-0 bottom-24 z-50 flex flex-col items-center gap-2 px-4 md:bottom-6"
+        className="pointer-events-none fixed inset-x-0 bottom-28 z-50 flex flex-col items-center gap-2 px-4 md:bottom-6"
       >
         {avisos.map((a) => (
-          <div key={a.id} className={`rounded-xl px-5 py-3 text-base font-semibold shadow-lg ${CORES[a.tipo]}`}>
+          <div key={a.id} className={`rounded-full px-5 py-3 text-base font-semibold shadow-cartao ${CORES[a.tipo]}`}>
             {a.mensagem}
           </div>
         ))}

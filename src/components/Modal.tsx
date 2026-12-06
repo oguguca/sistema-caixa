@@ -38,23 +38,25 @@ export function Modal({ aberto, aoFechar, titulo, children, rodape, largura = 'm
       onMouseDown={(e) => {
         if (e.target === ref.current) aoFechar()
       }}
-      className={`m-auto w-[calc(100%-1.5rem)] ${largura} rounded-2xl border border-borda bg-superficie p-0 text-texto shadow-2xl backdrop:bg-black/60`}
+      className={`folha mx-auto mt-auto mb-0 w-full ${largura} rounded-t-[28px] bg-superficie p-0 text-texto shadow-cartao backdrop:bg-black/40 sm:m-auto sm:w-[calc(100%-2rem)] sm:rounded-[28px]`}
     >
       {aberto && (
-        <div className="flex max-h-[90dvh] flex-col">
-          <header className="flex items-center justify-between gap-3 border-b border-borda px-4 py-3">
-            <h2 className="text-xl font-bold">{titulo}</h2>
+        <div className="flex max-h-[92dvh] flex-col pb-[env(safe-area-inset-bottom)] sm:max-h-[90dvh] sm:pb-0">
+          <header className="flex items-center justify-between gap-3 py-2 pr-2 pl-5">
+            <h2 className="pt-2 text-xl font-semibold">{titulo}</h2>
             <button
               type="button"
               onClick={aoFechar}
               aria-label="Fechar"
-              className="flex h-11 w-11 items-center justify-center rounded-xl text-suave hover:bg-superficie-2 hover:text-texto"
+              className="group flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
             >
-              <X size={24} />
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-preenchimento text-suave group-hover:text-texto">
+                <X size={18} strokeWidth={2.5} />
+              </span>
             </button>
           </header>
-          <div className="min-h-0 flex-1 overflow-y-auto p-4">{children}</div>
-          {rodape && <footer className="flex flex-wrap justify-end gap-2 border-t border-borda p-4">{rodape}</footer>}
+          <div className="min-h-0 flex-1 overflow-y-auto px-5 pt-1 pb-5">{children}</div>
+          {rodape && <footer className="flex flex-wrap justify-end gap-2 border-t border-borda px-5 py-4">{rodape}</footer>}
         </div>
       )}
     </dialog>

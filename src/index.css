@@ -101,6 +101,44 @@
   }
 }
 
+/*
+ * Janelas (sheets): no celular sobem de baixo; em telas maiores aparecem no centro.
+ * Único movimento do sistema. Com "Reduzir movimento" a janela só aparece.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  dialog.folha[open] {
+    animation: folha-subir 0.32s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  dialog.folha[open]::backdrop {
+    animation: folha-escurecer 0.32s ease-out;
+  }
+  @media (min-width: 40rem) {
+    dialog.folha[open] {
+      animation-name: folha-surgir;
+      animation-duration: 0.22s;
+    }
+  }
+}
+
+@keyframes folha-subir {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes folha-surgir {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes folha-escurecer {
+  from {
+    opacity: 0;
+  }
+}
+
 html,
 body,
 #root {

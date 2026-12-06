@@ -2,12 +2,12 @@ import { useEffect, useState, type InputHTMLAttributes, type ReactNode } from 'r
 import { formatarValor } from '../utils/dinheiro'
 
 export const classeCampo =
-  'min-h-12 w-full rounded-xl border border-borda bg-fundo px-3 text-lg text-texto outline-none placeholder:text-suave/60 focus:border-tinta focus:ring-2 focus:ring-tinta/30'
+  'min-h-12 w-full rounded-xl bg-preenchimento px-3 text-lg text-texto outline-none placeholder:text-suave focus:ring-2 focus:ring-tinta'
 
 export function Rotulo({ texto, dica, children }: { texto: string; dica?: ReactNode; children: ReactNode }) {
   return (
     <label className="flex min-w-0 flex-col gap-1.5">
-      <span className="text-sm font-semibold text-suave">{texto}</span>
+      <span className="px-1 text-sm font-medium text-suave">{texto}</span>
       {children}
       {dica && <span className="text-xs text-suave">{dica}</span>}
     </label>
