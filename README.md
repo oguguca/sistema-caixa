@@ -46,7 +46,10 @@ Frente de caixa e fechamento de caixa para pequenos comércios: adega, bar, rest
 - Grupo opcional dentro da categoria (ex.: Cervejas → Lata, Long neck, 600ml, Litrão), mostrado separado no caixa.
 - Categorias editáveis e reordenáveis, com a ordem dos grupos definida pelo dono.
 - Seleção de vários produtos (ou todos) para excluir de uma vez, em **Produtos → Selecionar**.
-- Importação e exportação em planilha (CSV) ou JSON.
+
+**Tutorial**
+- Na primeira vez que cada aba é aberta, um passo a passo explica como usá-la (ex.: em Produtos, como criar categorias e cadastrar produtos).
+- O botão **?** no topo de cada tela reabre o tutorial; em **Ajustes → Tutoriais** dá para mostrar todos de novo.
 
 ## Requisitos
 
@@ -61,7 +64,7 @@ npm run dev
 
 Abra o endereço que aparece no terminal (normalmente http://localhost:5173).
 
-O sistema começa vazio, sem nenhum produto: cada usuário cadastra os produtos que vende em **Produtos → Novo produto** ou importa uma planilha em **Produtos → Importar/exportar**. Os dados ficam em cada aparelho, então testes feitos no seu computador não aparecem no aparelho do cliente.
+O sistema começa vazio, sem nenhum produto: cada usuário cadastra os produtos que vende em **Produtos → Novo produto**, guiado pelo tutorial da tela. Os dados ficam em cada aparelho, então testes feitos no seu computador não aparecem no aparelho do cliente.
 
 ## Scripts
 
@@ -109,17 +112,6 @@ Os dados ficam guardados **no navegador de cada aparelho** (IndexedDB). Isso sig
 - O sistema pede ao navegador para não apagar os dados sozinho e avisa em **Fechamento** quando há vendas sem backup há 3 dias ou mais.
 - Para passar os dados para outro aparelho, use **Ajustes → Restaurar backup** nele.
 
-## Planilha de produtos
-
-Em **Produtos → Importar/exportar**, a planilha CSV usa `;` como separador (abre direto no Excel) com as colunas:
-
-```
-nome;categoria;grupo;preco;custo;codigo;ativo
-Brahma lata 350ml;Cervejas;Lata;6,00;3,80;101;sim
-```
-
-Apenas `nome` e `preco` são obrigatórios. Se a coluna `grupo` não existir na planilha, o grupo atual do produto é mantido. Produtos com o mesmo código (ou, sem código, o mesmo nome) são atualizados; os demais são criados.
-
 ## Estrutura do projeto
 
 ```
@@ -128,7 +120,7 @@ src/
 ├─ pages/        Telas: Caixa, Produtos, Lucro, Fechamento, Configurações
 ├─ db/           Banco local (Dexie), modelos de dados, seed e backup
 ├─ hooks/        Rotas, tema e atalhos de teclado
-└─ utils/        Cálculos (comanda, troco, fechamento, precificação, lucro), formatação e CSV
+└─ utils/        Cálculos (comanda, troco, fechamento, precificação, lucro), formatação e CSV do relatório
 ```
 
 Todos os valores em dinheiro são guardados em **centavos (números inteiros)** para evitar erros de arredondamento. Os cálculos ficam em `src/utils` e são cobertos por testes (`npm test`).
