@@ -38,6 +38,7 @@ Frente de caixa e fechamento de caixa para pequenos comércios: adega, bar, rest
 
 **Produtos**
 - Cadastro com categoria, preço, custo, código e cor do botão.
+- Foto do produto: tire na hora pela câmera do celular ou envie uma imagem; ela aparece no botão do caixa para reconhecer o produto de relance.
 - Grupo opcional dentro da categoria (ex.: Cervejas → Lata, Long neck, 600ml, Litrão), mostrado separado no caixa.
 - Categorias editáveis e reordenáveis, com a ordem dos grupos definida pelo dono.
 - Importação e exportação em planilha (CSV) ou JSON.
