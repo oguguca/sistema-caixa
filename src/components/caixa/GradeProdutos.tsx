@@ -14,13 +14,22 @@ interface Props {
   quantidades: Map<number, number>
   aoTocar: (produto: Produto) => void
   refBusca?: RefObject<HTMLInputElement | null>
+  /** Ids dos produtos mais vendidos, em ordem. Vazio esconde a aba. */
+  maisVendidos?: number[]
 }
 
 const TODOS = -1
+const MAIS_VENDIDOS = -2
+const CHAVE_ABA = 'abaCaixa'
 
-export function GradeProdutos({ produtos, categorias, quantidades, aoTocar, refBusca }: Props) {
+export function GradeProdutos({ produtos, categorias, quantidades, aoTocar, refBusca, maisVendidos = [] }: Props) {
   const [busca, setBusca] = useState('')
-  const [aba, setAba] = useState<number>(TODOS)
+  // A aba escolhida fica salva: quem prefere "Mais vendidos" não precisa trocar toda vez.
+  const [aba, setAbaEstado] = useState<number>(() => Number(localStorage.getItem(CHAVE_ABA)) || TODOS)
+  const setAba = (nova: number) => {
+    setAbaEstado(nova)
+    localStorage.setItem(CHAVE_ABA, String(nova))
+  }
 
   const ativos = useMemo(() => produtos.filter((p) => p.ativo), [produtos])
   const mapaCategorias = useMemo(() => new Map(categorias.map((c) => [c.id!, c])), [categorias])
@@ -29,21 +38,32 @@ export function GradeProdutos({ produtos, categorias, quantidades, aoTocar, refB
     [categorias, ativos],
   )
 
+  // Aba salva que não existe mais (categoria apagada, sem vendas) volta para "Todos".
+  const abaValida =
+    aba === TODOS || (aba === MAIS_VENDIDOS ? maisVendidos.length > 0 : abas.some((c) => c.id === aba)) ? aba : TODOS
+
   const visiveis = useMemo(() => {
+    if (!busca && abaValida === MAIS_VENDIDOS) {
+      const posicao = new Map(maisVendidos.map((id, i) => [id, i]))
+      return ativos.filter((p) => posicao.has(p.id!)).sort((a, b) => posicao.get(a.id!)! - posicao.get(b.id!)!)
+    }
     const lista = busca
       ? ativos.filter((p) => combinaBusca(`${p.nome} ${p.codigo ?? ''}`, busca))
-      : ativos.filter((p) => aba === TODOS || p.categoriaId === aba)
+      : ativos.filter((p) => abaValida === TODOS || p.categoriaId === abaValida)
     return lista.sort(
       (a, b) =>
         (mapaCategorias.get(a.categoriaId)?.ordem ?? 0) - (mapaCategorias.get(b.categoriaId)?.ordem ?? 0) ||
         a.nome.localeCompare(b.nome),
     )
-  }, [ativos, busca, aba, mapaCategorias])
+  }, [ativos, busca, abaValida, mapaCategorias, maisVendidos])
 
   // Na busca, lista corrida; nas abas, separado por grupo (Lata, Long neck, 600ml...).
   const secoes = useMemo(
-    () => (busca ? [{ chave: 'busca', titulo: '', produtos: visiveis }] : agruparProdutos(visiveis, categorias, aba === TODOS)),
-    [busca, visiveis, categorias, aba],
+    () =>
+      busca || abaValida === MAIS_VENDIDOS
+        ? [{ chave: 'lista', titulo: '', produtos: visiveis }]
+        : agruparProdutos(visiveis, categorias, abaValida === TODOS),
+    [busca, visiveis, categorias, abaValida],
   )
 
   /** Enter na busca: lança o produto com código exato, ou o único resultado. */
@@ -92,11 +112,16 @@ export function GradeProdutos({ produtos, categorias, quantidades, aoTocar, refB
 
         {!busca && (
           <div className="flex gap-2 overflow-x-auto pb-1">
-            <Aba ativa={aba === TODOS} onClick={() => setAba(TODOS)}>
+            <Aba ativa={abaValida === TODOS} onClick={() => setAba(TODOS)}>
               Todos
             </Aba>
+            {maisVendidos.length > 0 && (
+              <Aba ativa={abaValida === MAIS_VENDIDOS} onClick={() => setAba(MAIS_VENDIDOS)}>
+                Mais vendidos
+              </Aba>
+            )}
             {abas.map((c) => (
-              <Aba key={c.id} ativa={aba === c.id} cor={c.cor} onClick={() => setAba(c.id!)}>
+              <Aba key={c.id} ativa={abaValida === c.id} cor={c.cor} onClick={() => setAba(c.id!)}>
                 {c.nome}
               </Aba>
             ))}

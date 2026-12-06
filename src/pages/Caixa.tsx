@@ -13,6 +13,7 @@ import { criarComanda, definirAjustes, lancarProduto, useComandas } from '../db/
 import { useConfig } from '../db/config'
 import { useAtalho } from '../hooks/useAtalho'
 import { useCategorias, useProdutos } from '../db/produtos'
+import { useMaisVendidos } from '../db/vendas'
 import type { Produto, Venda } from '../db/tipos'
 import { calcularTotais, quantidadeTotal } from '../utils/comanda'
 import { formatarMoeda } from '../utils/dinheiro'
@@ -29,6 +30,7 @@ export default function Caixa() {
   const [vendaConcluida, setVendaConcluida] = useState<Venda | null>(null)
   const caixa = useCaixaAberto()
   const config = useConfig()
+  const maisVendidos = useMaisVendidos()
   const criando = useRef<Promise<number> | null>(null)
 
   const ativa = comandas?.find((c) => c.id === ativaId) ?? comandas?.[0]
@@ -97,6 +99,7 @@ export default function Caixa() {
           quantidades={quantidades}
           aoTocar={lancar}
           refBusca={refBusca}
+          maisVendidos={maisVendidos}
         />
 
         {/* Resumo fixo no celular */}

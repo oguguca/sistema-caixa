@@ -1,4 +1,6 @@
+import { useLiveQuery } from 'dexie-react-hooks'
 import { calcularTotais } from '../utils/comanda'
+import { produtosVendidos } from '../utils/fechamento'
 import { resolverPagamento, type EntradaPagamento } from '../utils/pagamento'
 import { db } from './banco'
 import { buscarCaixaAberto } from './caixa'
@@ -61,4 +63,18 @@ export async function cancelarVenda(vendaId: number, voltarParaComanda: boolean)
       abertaEm: Date.now(),
     })) as number
   })
+}
+
+const TRINTA_DIAS = 30 * 24 * 60 * 60 * 1000
+
+/** Ids dos produtos mais vendidos nos últimos 30 dias (vendas canceladas não contam), do mais vendido para o menos. */
+export function useMaisVendidos(limite = 12): number[] {
+  return (
+    useLiveQuery(async () => {
+      const vendas = await db.vendas.where('criadaEm').above(Date.now() - TRINTA_DIAS).toArray()
+      return produtosVendidos(vendas)
+        .slice(0, limite)
+        .map((p) => p.produtoId)
+    }, [limite]) ?? []
+  )
 }
