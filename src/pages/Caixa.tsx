@@ -84,7 +84,7 @@ export default function Caixa() {
     <div className="flex h-full min-h-0">
       <section className="flex min-w-0 flex-1 flex-col">
         {caixa === null && (
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-borda bg-alerta/15 px-4 py-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 m-3 mb-0 rounded-2xl bg-alerta/15 px-4 py-2">
             <span className="font-semibold">Caixa fechado. Abra o caixa para registrar vendas.</span>
             <Botao tamanho="sm" variante="primario" onClick={() => setModal('abrirCaixa')}>
               <LockOpen size={18} /> Abrir caixa
@@ -100,11 +100,11 @@ export default function Caixa() {
         />
 
         {/* Resumo fixo no celular */}
-        <div className="border-t border-borda bg-superficie p-2 md:hidden">
+        <div className="px-3 pt-1 pb-2 md:hidden">
           <button
             type="button"
             onClick={() => setPainelAberto(true)}
-            className="flex min-h-14 w-full items-center justify-between gap-3 rounded-2xl bg-destaque px-4 text-destaque-texto"
+            className="flex min-h-14 w-full items-center justify-between gap-3 rounded-full bg-destaque px-5 text-destaque-texto shadow-cartao"
           >
             <span className="truncate text-left font-semibold">
               {ativa?.identificacao ?? 'Comanda'} · {quantidadeTotal(ativa?.itens ?? [])} itens
@@ -117,7 +117,7 @@ export default function Caixa() {
       <aside
         className={`${
           painelAberto ? 'fixed inset-0 z-40 flex' : 'hidden'
-        } w-full flex-col bg-superficie md:static md:z-auto md:flex md:w-80 md:border-l md:border-borda lg:w-96`}
+        } w-full flex-col bg-superficie md:static md:z-auto md:m-3 md:flex md:w-80 md:overflow-hidden md:rounded-[26px] md:shadow-cartao lg:w-96`}
       >
         <PainelComanda
           comanda={ativa}

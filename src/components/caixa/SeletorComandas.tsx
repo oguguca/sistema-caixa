@@ -51,8 +51,8 @@ export function SeletorComandas({ comandas, ativa, aoSelecionar }: Props) {
               key={c.id}
               type="button"
               onClick={() => aoSelecionar(c.id!)}
-              className={`flex min-h-12 shrink-0 flex-col items-start justify-center rounded-xl border-2 px-3 leading-tight ${
-                selecionada ? 'border-tinta bg-destaque/15' : 'border-borda bg-fundo'
+              className={`flex min-h-12 shrink-0 flex-col items-start justify-center rounded-2xl px-3 leading-tight ${
+                selecionada ? 'bg-texto text-fundo [&>span]:text-fundo' : 'bg-preenchimento'
               }`}
             >
               <span className="max-w-32 truncate text-sm font-bold">{c.identificacao}</span>
@@ -63,7 +63,7 @@ export function SeletorComandas({ comandas, ativa, aoSelecionar }: Props) {
         <button
           type="button"
           onClick={nova}
-          className="flex min-h-12 shrink-0 items-center gap-1 rounded-xl border-2 border-dashed border-borda px-3 font-semibold text-suave hover:text-texto"
+          className="flex min-h-12 shrink-0 items-center gap-1 rounded-2xl px-3 font-semibold text-tinta hover:bg-preenchimento"
         >
           <Plus size={18} /> Nova
         </button>
@@ -74,7 +74,7 @@ export function SeletorComandas({ comandas, ativa, aoSelecionar }: Props) {
           <button
             type="button"
             onClick={() => setRenomeando(ativa)}
-            className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-xl px-2 text-left hover:bg-superficie-2"
+            className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-xl px-2 text-left hover:bg-preenchimento"
             title="Renomear comanda"
           >
             <span className="truncate text-xl font-bold">{ativa.identificacao}</span>
@@ -85,7 +85,7 @@ export function SeletorComandas({ comandas, ativa, aoSelecionar }: Props) {
             onClick={cancelar}
             aria-label="Cancelar comanda"
             title="Cancelar comanda"
-            className="flex h-11 w-11 items-center justify-center rounded-xl text-perigo hover:bg-superficie-2"
+            className="flex h-11 w-11 items-center justify-center rounded-full text-perigo hover:bg-preenchimento"
           >
             <Trash2 size={20} />
           </button>

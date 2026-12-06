@@ -26,13 +26,13 @@ export function PainelComanda({ comanda, totais, topo, ajustes, aoCobrar, aoVolt
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex items-center gap-2 border-b border-borda p-2">
+      <div className="flex items-center gap-2 p-2">
         {aoVoltar && (
           <button
             type="button"
             onClick={aoVoltar}
             aria-label="Voltar aos produtos"
-            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl hover:bg-superficie-2 md:hidden"
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full hover:bg-preenchimento md:hidden"
           >
             <ChevronLeft size={28} />
           </button>
@@ -74,7 +74,7 @@ export function PainelComanda({ comanda, totais, topo, ajustes, aoCobrar, aoVolt
         ))}
       </ul>
 
-      <div className="grid gap-2 border-t border-borda p-3">
+      <div className="grid gap-3 border-t border-borda p-4">
         {ajustes}
         {(totais.desconto > 0 || totais.acrescimo > 0) && (
           <dl className="num grid grid-cols-[1fr_auto] gap-x-3 text-suave">
@@ -98,11 +98,11 @@ export function PainelComanda({ comanda, totais, topo, ajustes, aoCobrar, aoVolt
           <span className="text-lg font-semibold text-suave">
             Total <span className="text-sm">({quantidadeTotal(itens)} itens)</span>
           </span>
-          <span className="num text-4xl font-black text-tinta">{formatarMoeda(totais.total)}</span>
+          <span className="num text-4xl font-bold tracking-tight">{formatarMoeda(totais.total)}</span>
         </div>
         {aoCobrar && (
           <Botao variante="primario" tamanho="xl" onClick={aoCobrar} disabled={itens.length === 0} className="w-full">
-            Cobrar <kbd className="rounded bg-black/15 px-1.5 text-sm font-bold">F2</kbd>
+            Cobrar <kbd className="rounded-md bg-black/10 px-1.5 text-sm font-semibold">F2</kbd>
           </Botao>
         )}
       </div>
@@ -120,7 +120,7 @@ function BotaoQuantidade({ rotulo, onClick, children }: { rotulo: string; onClic
       type="button"
       aria-label={rotulo}
       onClick={onClick}
-      className="flex h-11 w-11 items-center justify-center rounded-xl bg-superficie-2 active:scale-90"
+      className="flex h-11 w-11 items-center justify-center rounded-full bg-preenchimento motion-safe:active:scale-90"
     >
       {children}
     </button>

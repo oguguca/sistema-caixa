@@ -75,7 +75,7 @@ export function GradeProdutos({ produtos, categorias, quantidades, aoTocar, refB
               }
             }}
             placeholder="Buscar produto ou código  ( / )"
-            className={`${classeCampo} pr-11 pl-10`}
+            className={`${classeCampo.replace('rounded-xl', 'rounded-full')} pr-11 pl-10`}
             enterKeyHint="go"
           />
           {busca && (
@@ -83,7 +83,7 @@ export function GradeProdutos({ produtos, categorias, quantidades, aoTocar, refB
               type="button"
               aria-label="Limpar busca"
               onClick={() => setBusca('')}
-              className="absolute top-1/2 right-1 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-suave"
+              className="absolute top-1/2 right-1 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-suave"
             >
               <X size={20} />
             </button>
@@ -106,7 +106,7 @@ export function GradeProdutos({ produtos, categorias, quantidades, aoTocar, refB
 
       <div className="min-h-0 flex-1 overflow-y-auto p-3 md:p-4">
         {ativos.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-borda p-8 text-center text-suave">
+          <div className="rounded-2xl bg-superficie p-8 text-center text-suave">
             <p className="text-lg">Nenhum produto ativo.</p>
             <p>
               Cadastre produtos na tela{' '}
@@ -123,9 +123,8 @@ export function GradeProdutos({ produtos, categorias, quantidades, aoTocar, refB
             {secoes.map((secao) => (
               <section key={secao.chave} className="grid gap-2">
                 {secao.titulo && (
-                  <h3 className="flex items-center gap-2 text-sm font-bold tracking-wide text-suave uppercase">
+                  <h3 className="px-1 text-[13px] font-semibold tracking-wide text-suave uppercase">
                     {secao.titulo}
-                    <span className="h-px flex-1 bg-borda" />
                   </h3>
                 )}
                 <div className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-3">
@@ -136,7 +135,7 @@ export function GradeProdutos({ produtos, categorias, quantidades, aoTocar, refB
                   key={p.id}
                   type="button"
                   onClick={() => aoTocar(p)}
-                  className="relative flex min-h-26 flex-col justify-between gap-2 rounded-2xl p-3 text-left text-white shadow-md transition-transform select-none active:scale-95"
+                  className="relative flex min-h-26 flex-col justify-between gap-2 rounded-[22px] p-3.5 text-left text-white shadow-sm ring-1 ring-black/5 ring-inset transition-transform select-none motion-safe:active:scale-95"
                   style={{ backgroundColor: corDoProduto(p.cor, mapaCategorias.get(p.categoriaId)?.cor) }}
                 >
                   <span className="line-clamp-3 text-base leading-tight font-bold">{p.nome}</span>
@@ -164,11 +163,12 @@ function Aba({ ativa, cor, onClick, children }: { ativa: boolean; cor?: string; 
     <button
       type="button"
       onClick={onClick}
-      className={`min-h-12 shrink-0 rounded-xl border-2 px-4 text-base font-bold whitespace-nowrap ${
-        ativa ? 'border-transparent bg-destaque text-destaque-texto' : 'border-borda bg-superficie text-texto'
+      aria-pressed={ativa}
+      className={`flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4 text-[15px] font-semibold whitespace-nowrap transition-colors ${
+        ativa ? 'bg-texto text-fundo' : 'bg-superficie text-texto hover:bg-preenchimento'
       }`}
-      style={!ativa && cor ? { borderBottomColor: cor } : undefined}
     >
+      {cor && <span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: cor }} />}
       {children}
     </button>
   )
