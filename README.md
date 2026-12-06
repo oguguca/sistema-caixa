@@ -5,7 +5,8 @@ Frente de caixa e fechamento de caixa para pequenos comércios: adega, bar, rest
 - Rápido no balcão: um toque lança o produto, uma venda em dinheiro fecha em 3 toques.
 - Funciona **offline**, sem servidor e sem mensalidade. Os dados ficam no próprio aparelho.
 - Pode ser instalado como aplicativo (PWA) no celular, tablet ou computador.
-- Tema escuro (padrão) e claro.
+- Visual inspirado nos aplicativos da Apple: navegação em vidro, botões em cápsula e cores que respeitam "Aumentar contraste", "Reduzir transparência" e "Reduzir movimento".
+- Tema automático (segue o claro/escuro do aparelho), claro ou escuro, em **Ajustes → Aparência**.
 
 ## Funcionalidades
 
