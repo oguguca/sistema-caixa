@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { ArrowDownUp, Check, CheckSquare, Plus, Search, Tags, Trash2, X } from 'lucide-react'
+import { Check, CheckSquare, Plus, Search, Tags, Trash2, X } from 'lucide-react'
 import { useAvisar } from '../components/Avisos'
 import { Botao } from '../components/Botao'
 import { Cabecalho } from '../components/Cabecalho'
@@ -7,7 +7,6 @@ import { classeCampo } from '../components/Campo'
 import { useConfirmar } from '../components/Confirmacao'
 import { FormProduto } from '../components/produtos/FormProduto'
 import { GerenciarCategorias } from '../components/produtos/GerenciarCategorias'
-import { ImportarExportar } from '../components/produtos/ImportarExportar'
 import { excluirProdutos, useCategorias, useProdutos } from '../db/produtos'
 import type { Produto } from '../db/tipos'
 import { corDoProduto } from '../utils/cores'
@@ -21,7 +20,7 @@ export default function Produtos() {
   const [busca, setBusca] = useState('')
   const [filtro, setFiltro] = useState<number | null>(null)
   const [editando, setEditando] = useState<Produto | 'novo' | null>(null)
-  const [modal, setModal] = useState<'categorias' | 'arquivo' | null>(null)
+  const [modal, setModal] = useState<'categorias' | null>(null)
 
   const avisar = useAvisar()
   const confirmar = useConfirmar()
@@ -83,8 +82,12 @@ export default function Produtos() {
               .join(', ')}
             {lista.length > 5 && ` e mais ${lista.length - 5}`} serão removidos do cadastro.
           </p>
-          <p className="mt-2 font-semibold text-perigo">Isso não pode ser desfeito. Vendas já feitas não são afetadas.</p>
-          <p className="mt-2 text-base text-suave">Dica: para só tirar do caixa, edite o produto e desmarque "Ativo".</p>
+          <p className="mt-2 font-semibold text-perigo">
+            Isso não pode ser desfeito. Vendas já feitas não são afetadas.
+          </p>
+          <p className="mt-2 text-base text-suave">
+            Dica: para só tirar do caixa, edite o produto e desmarque "Ativo".
+          </p>
         </>
       ),
       confirmar: tudo ? 'Excluir todos' : `Excluir ${lista.length}`,
@@ -106,9 +109,6 @@ export default function Produtos() {
         )}
         <Botao onClick={() => setModal('categorias')}>
           <Tags size={20} /> Categorias
-        </Botao>
-        <Botao onClick={() => setModal('arquivo')}>
-          <ArrowDownUp size={20} /> Importar/exportar
         </Botao>
         <Botao variante="primario" onClick={() => setEditando('novo')}>
           <Plus size={20} /> Novo produto
@@ -141,13 +141,10 @@ export default function Produtos() {
         {produtos.length === 0 ? (
           <div className="rounded-2xl bg-superficie p-8 text-center text-suave">
             <p className="text-lg">Nenhum produto cadastrado ainda.</p>
-            <p>Cadastre os produtos que você vende, um a um ou de uma vez por planilha.</p>
+            <p>Cadastre os produtos que você vende, com nome, categoria e preço.</p>
             <div className="mt-4 flex flex-wrap justify-center gap-2">
               <Botao variante="primario" onClick={() => setEditando('novo')}>
                 <Plus size={20} /> Novo produto
-              </Botao>
-              <Botao onClick={() => setModal('arquivo')}>
-                <ArrowDownUp size={20} /> Importar planilha
               </Botao>
             </div>
           </div>
@@ -175,7 +172,9 @@ export default function Produtos() {
                     ) : (
                       <span
                         className="h-10 w-2 shrink-0 rounded-full"
-                        style={{ backgroundColor: corDoProduto(p.cor, categoria?.cor) }}
+                        style={{
+                          backgroundColor: corDoProduto(p.cor, categoria?.cor),
+                        }}
                       />
                     )}
                     <span className="min-w-0 flex-1">
@@ -213,7 +212,8 @@ export default function Produtos() {
             {selecionados.size === 0 ? 'Toque nos produtos' : `${selecionados.size} selecionado(s)`}
           </span>
           <Botao variante="perigo" onClick={excluirSelecionados} disabled={selecionados.size === 0}>
-            <Trash2 size={20} /> Excluir{selecionados.size > 0 && ` (${selecionados.size})`}
+            <Trash2 size={20} /> Excluir
+            {selecionados.size > 0 && ` (${selecionados.size})`}
           </Botao>
         </div>
       )}
@@ -229,7 +229,6 @@ export default function Produtos() {
       {modal === 'categorias' && (
         <GerenciarCategorias categorias={categorias} produtos={produtos} aoFechar={() => setModal(null)} />
       )}
-      {modal === 'arquivo' && <ImportarExportar aoFechar={() => setModal(null)} />}
     </div>
   )
 }
