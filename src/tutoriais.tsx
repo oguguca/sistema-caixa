@@ -1,5 +1,6 @@
 import {
   Calculator,
+  Cloud,
   CircleDollarSign,
   ClipboardList,
   DatabaseBackup,
@@ -251,6 +252,16 @@ export const TUTORIAIS: Record<Rota, { titulo: string; passos: PassoTutorial[] }
   configuracoes: {
     titulo: 'Ajustes do sistema',
     passos: [
+      {
+        Icone: Cloud,
+        titulo: 'Sua conta',
+        texto: (
+          <p>
+            Tudo o que você faz fica salvo na sua conta e aparece em qualquer aparelho em que você entrar. Sem internet
+            o caixa continua funcionando e envia tudo quando a conexão voltar.
+          </p>
+        ),
+      },
       {
         Icone: DatabaseBackup,
         titulo: 'Backup',

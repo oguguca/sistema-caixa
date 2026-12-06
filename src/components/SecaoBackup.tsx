@@ -37,7 +37,7 @@ export function SecaoBackup() {
               {r.caixas} caixas e {r.compras} compras.
             </p>
             <p className="mt-2 font-semibold text-perigo">
-              Todos os dados atuais deste aparelho serão substituídos. Isso não pode ser desfeito.
+              Todos os dados atuais da sua conta serão substituídos, inclusive nos outros aparelhos. Isso não pode ser desfeito.
             </p>
             <p className="mt-2 text-base text-suave">Dica: baixe um backup dos dados atuais antes, por segurança.</p>
           </>

@@ -72,7 +72,8 @@ export async function enviarPendencias(banco: BancoCaixa, remoto: Remoto, fila: 
     await semRastrear(banco, nome, async () => {
       for (const enviado of pendentes) {
         const atual = (await tabela.get(enviado[campoChave] as never)) as ControleSinc | undefined
-        if (atual && atual.sincRev === enviado.sincRev) await tabela.update(enviado[campoChave] as never, { sincPendente: 0 })
+        if (atual && atual.sincRev === enviado.sincRev)
+          await tabela.update(enviado[campoChave] as never, { sincPendente: 0 })
       }
     })
     enviados += pendentes.length

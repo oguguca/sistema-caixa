@@ -2,7 +2,14 @@ import 'fake-indexeddb/auto'
 import { afterEach, describe, expect, it } from 'vitest'
 import { apagarTudo, BancoCaixa } from '../../db/banco'
 import { ativarRastreamento, filaEmMemoria, type FilaExclusoes } from '../rastreamento'
-import { contarPendencias, sincronizar, type LinhaEnvio, type LinhaRemota, type Marcador, type Remoto } from '../sincronizar'
+import {
+  contarPendencias,
+  sincronizar,
+  type LinhaEnvio,
+  type LinhaRemota,
+  type Marcador,
+  type Remoto,
+} from '../sincronizar'
 
 /** Nuvem em memória com a mesma regra do servidor: hora sempre crescente a cada gravação. */
 function nuvemFalsa() {
@@ -69,7 +76,11 @@ describe('sincronização com a nuvem', () => {
 
     expect(await a.sinc()).toEqual({ enviados: 2, recebidos: 2 })
     expect(await contarPendencias(a.banco, a.fila)).toBe(0)
-    expect(nuvem.linhas.get(`categorias|${categoriaId}`)?.dados).toEqual({ id: categoriaId, nome: 'Cervejas', ordem: 1 })
+    expect(nuvem.linhas.get(`categorias|${categoriaId}`)?.dados).toEqual({
+      id: categoriaId,
+      nome: 'Cervejas',
+      ordem: 1,
+    })
 
     await b.sinc()
     const produtos = await b.banco.produtos.toArray()
@@ -94,9 +105,7 @@ describe('sincronização com a nuvem', () => {
     await b.sinc()
     await a.sinc()
 
-    expect(await a.banco.categorias.toArray()).toEqual([
-      expect.objectContaining({ id, nome: 'Cervejas geladas' }),
-    ])
+    expect(await a.banco.categorias.toArray()).toEqual([expect.objectContaining({ id, nome: 'Cervejas geladas' })])
     expect(nuvem.linhas.get(`categorias|${outra}`)?.excluido).toBe(true)
   })
 
@@ -104,8 +113,30 @@ describe('sincronização com a nuvem', () => {
     const nuvem = nuvemFalsa()
     const a = aparelho(nuvem)
     await a.banco.vendas.bulkAdd([
-      { comandaIdentificacao: 'A', itens: [], subtotal: 0, desconto: 0, taxaServico: 0, total: 0, pagamentos: [], troco: 0, caixaId: 1, criadaEm: 1 },
-      { comandaIdentificacao: 'B', itens: [], subtotal: 0, desconto: 0, taxaServico: 0, total: 0, pagamentos: [], troco: 0, caixaId: 1, criadaEm: 2 },
+      {
+        comandaIdentificacao: 'A',
+        itens: [],
+        subtotal: 0,
+        desconto: 0,
+        taxaServico: 0,
+        total: 0,
+        pagamentos: [],
+        troco: 0,
+        caixaId: 1,
+        criadaEm: 1,
+      },
+      {
+        comandaIdentificacao: 'B',
+        itens: [],
+        subtotal: 0,
+        desconto: 0,
+        taxaServico: 0,
+        total: 0,
+        pagamentos: [],
+        troco: 0,
+        caixaId: 1,
+        criadaEm: 2,
+      },
     ] as never)
     await a.sinc()
     await a.banco.transaction('rw', a.banco.vendas, () => apagarTudo(a.banco.vendas))

@@ -5,6 +5,7 @@ import { Cabecalho } from '../components/Cabecalho'
 import { CampoNumero, Rotulo } from '../components/Campo'
 import { Secao } from '../components/Secao'
 import { SecaoBackup } from '../components/SecaoBackup'
+import { SecaoConta } from '../components/SecaoConta'
 import { salvarConfig, useConfig } from '../db/config'
 import { Segmentado } from '../components/Segmentado'
 import { reverTutoriais } from '../components/Tutorial'
@@ -19,6 +20,7 @@ export default function Configuracoes() {
     <div className="pb-6">
       <Cabecalho titulo="Configurações" />
       <div className="grid max-w-3xl gap-4 px-4 md:px-6">
+        <SecaoConta />
         <SecaoBackup />
 
         <Secao titulo="Caixa">

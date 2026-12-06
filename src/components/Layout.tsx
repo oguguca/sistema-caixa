@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
 import { Calculator, ClipboardList, Package, Settings, TrendingUp } from 'lucide-react'
 import type { Rota } from '../hooks/useRota'
+import { useSincronizacao } from '../nuvem/sincronizador'
+import { descreverSinc } from './SecaoConta'
 
 const ITENS: { rota: Rota; rotulo: string; Icone: typeof Calculator }[] = [
   { rota: 'caixa', rotulo: 'Caixa', Icone: Calculator },
@@ -21,6 +23,9 @@ interface Props {
  * e barra de abas em cápsula no celular. O conteúdo rola por baixo dela.
  */
 export function Layout({ rota, navegar, children }: Props) {
+  const sinc = useSincronizacao()
+  const status = descreverSinc(sinc)
+  const atencao = sinc.fase === 'offline' || sinc.fase === 'erro'
   return (
     <div className="layout-raiz flex h-full flex-col md:flex-row">
       {/* Barra lateral (tablet/computador) */}
@@ -36,6 +41,15 @@ export function Layout({ rota, navegar, children }: Props) {
             <Icone size={24} strokeWidth={rota === r ? 2.4 : 2} />
           </BotaoNav>
         ))}
+        <button
+          type="button"
+          onClick={() => navegar('configuracoes')}
+          title={status.texto}
+          aria-label={status.texto}
+          className={`mt-auto flex min-h-11 items-center justify-center rounded-2xl ${status.cor} hover:bg-preenchimento`}
+        >
+          <status.Icone size={20} className={sinc.fase === 'sincronizando' ? 'motion-safe:animate-spin' : ''} />
+        </button>
       </nav>
 
       <main className="min-h-0 flex-1 overflow-y-auto pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-0">
@@ -50,6 +64,12 @@ export function Layout({ rota, navegar, children }: Props) {
         {ITENS.map(({ rota: r, rotulo, Icone }) => (
           <BotaoNav key={r} ativo={rota === r} onClick={() => navegar(r)} rotulo={rotulo} compacto>
             <Icone size={22} strokeWidth={rota === r ? 2.4 : 2} />
+            {r === 'configuracoes' && atencao && (
+              <span
+                className="absolute top-2 right-[calc(50%-1rem)] h-2.5 w-2.5 rounded-full bg-alerta"
+                aria-label={status.texto}
+              />
+            )}
           </BotaoNav>
         ))}
       </nav>
@@ -75,7 +95,7 @@ function BotaoNav({
       type="button"
       onClick={onClick}
       aria-current={ativo ? 'page' : undefined}
-      className={`flex flex-col items-center justify-center gap-0.5 font-medium transition-colors ${
+      className={`relative flex flex-col items-center justify-center gap-0.5 font-medium transition-colors ${
         compacto ? 'min-h-14 rounded-full text-[11px]' : 'min-h-16 rounded-2xl text-xs'
       } ${ativo ? 'bg-preenchimento text-tinta' : 'text-suave hover:text-texto'}`}
     >

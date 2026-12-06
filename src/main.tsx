@@ -1,6 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import App from './App.tsx'
+import Entrada from './Entrada'
 import { AvisosProvider } from './components/Avisos'
 import { ConfirmacaoProvider } from './components/Confirmacao'
 import { protegerArmazenamento } from './db/backupLocal'
@@ -13,7 +13,7 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <AvisosProvider>
       <ConfirmacaoProvider>
-        <App />
+        <Entrada />
       </ConfirmacaoProvider>
     </AvisosProvider>
   </StrictMode>,

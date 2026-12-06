@@ -1,0 +1,68 @@
+import { Cloud, CloudAlert, CloudOff, LogOut, RefreshCw } from 'lucide-react'
+import { sairDaConta, useConta } from '../nuvem/conta'
+import { sincronizarAgora, useSincronizacao, type EstadoSinc } from '../nuvem/sincronizador'
+import { formatarHora } from '../utils/data'
+import { Botao } from './Botao'
+import { useConfirmar } from './Confirmacao'
+import { Secao } from './Secao'
+
+/** Texto e ícone do estado da sincronização, usados aqui e na barra lateral. */
+export function descreverSinc(s: EstadoSinc) {
+  if (s.fase === 'sincronizando') return { Icone: RefreshCw, texto: 'Sincronizando…', cor: 'text-suave' }
+  if (s.fase === 'offline')
+    return {
+      Icone: CloudOff,
+      texto: s.pendentes > 0 ? `Sem internet · ${s.pendentes} alteração(ões) esperando` : 'Sem internet',
+      cor: 'text-alerta',
+    }
+  if (s.fase === 'erro') return { Icone: CloudAlert, texto: 'Não foi possível sincronizar', cor: 'text-perigo' }
+  if (s.pendentes > 0) return { Icone: Cloud, texto: `${s.pendentes} alteração(ões) para enviar`, cor: 'text-suave' }
+  return { Icone: Cloud, texto: 'Tudo salvo na nuvem', cor: 'text-sucesso' }
+}
+
+export function SecaoConta() {
+  const conta = useConta()
+  const sinc = useSincronizacao()
+  const confirmar = useConfirmar()
+  const { Icone, texto, cor } = descreverSinc(sinc)
+  const email = !conta.carregando && conta.usuario ? conta.usuario.email : ''
+
+  const sair = async () => {
+    const ok = await confirmar({
+      titulo: 'Sair da conta?',
+      mensagem:
+        sinc.pendentes > 0 ? (
+          <p>
+            Ainda há <strong>{sinc.pendentes} alteração(ões)</strong> que não chegaram à nuvem. Elas ficam guardadas
+            neste aparelho e sobem quando você entrar de novo aqui.
+          </p>
+        ) : (
+          <p>Seus dados estão salvos na nuvem. Para voltar, entre com a mesma conta.</p>
+        ),
+      confirmar: 'Sair',
+      perigo: sinc.pendentes > 0,
+    })
+    if (ok) await sairDaConta()
+  }
+
+  return (
+    <Secao titulo="Conta">
+      <p>
+        Conectado como <strong>{email}</strong>
+      </p>
+      <p className={`flex items-center gap-2 font-semibold ${cor}`} aria-live="polite">
+        <Icone size={20} className={sinc.fase === 'sincronizando' ? 'motion-safe:animate-spin' : ''} /> {texto}
+      </p>
+      {sinc.fase === 'erro' && sinc.erro && <p className="text-sm text-suave">{sinc.erro}</p>}
+      {sinc.ultimaVez && <p className="text-sm text-suave">Última sincronização às {formatarHora(sinc.ultimaVez)}.</p>}
+      <div className="flex flex-wrap gap-2">
+        <Botao onClick={() => sincronizarAgora()} disabled={sinc.fase === 'sincronizando'}>
+          <RefreshCw size={20} /> Sincronizar agora
+        </Botao>
+        <Botao onClick={sair}>
+          <LogOut size={20} /> Sair da conta
+        </Botao>
+      </div>
+    </Secao>
+  )
+}
