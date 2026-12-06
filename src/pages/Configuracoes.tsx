@@ -19,7 +19,7 @@ export default function Configuracoes() {
   return (
     <div className="pb-6">
       <Cabecalho titulo="Configurações" />
-      <div className="grid max-w-3xl gap-4 px-4 md:px-6">
+      <div className="gap-5 px-4 md:px-6 xl:columns-2 *:mb-5 *:break-inside-avoid">
         <SecaoConta />
         <SecaoBackup />
 

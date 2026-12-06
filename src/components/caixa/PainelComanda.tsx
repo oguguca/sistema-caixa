@@ -103,7 +103,7 @@ export function PainelComanda({ comanda, totais, topo, ajustes, aoCobrar, aoVolt
         </div>
         {aoCobrar && (
           <Botao variante="primario" tamanho="xl" onClick={aoCobrar} disabled={itens.length === 0} className="w-full">
-            Cobrar <kbd className="rounded-md bg-black/10 px-1.5 text-sm font-semibold">F2</kbd>
+            Cobrar <kbd className="rounded-md bg-black/10 px-1.5 text-sm font-semibold pointer-coarse:hidden">F2</kbd>
           </Botao>
         )}
       </div>

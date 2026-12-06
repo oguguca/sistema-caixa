@@ -120,11 +120,13 @@ export function CalculadoraPreco({ produtos, categorias, inicial }: Props) {
               {formatarPercentual(calcMargem(produto.preco, produto.custo))}
             </p>
           )}
-          <div className="grid gap-4 sm:grid-cols-3">
-            <Rotulo texto="Custo por unidade">
-              <CampoMoeda valor={custo} aoMudar={setCusto} />
-            </Rotulo>
-            <Rotulo texto="Taxa da maquininha">
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+            <div className="col-span-2 sm:col-span-1">
+              <Rotulo texto="Custo por unidade">
+                <CampoMoeda valor={custo} aoMudar={setCusto} />
+              </Rotulo>
+            </div>
+            <Rotulo texto="Taxa maquininha">
               <CampoNumero valor={taxa} aoMudar={(v) => setTaxa(Math.min(Math.max(v, 0), 50))} sufixo="%" />
             </Rotulo>
             <Rotulo texto="Unidades do lote">
@@ -134,11 +136,13 @@ export function CalculadoraPreco({ produtos, categorias, inicial }: Props) {
         </Secao>
 
         <Secao titulo="Preço e lucro">
-          <div className="grid gap-4 sm:grid-cols-3">
-            <Rotulo texto="Preço de venda">
-              <CampoMoeda valor={preco} aoMudar={setPreco} className="font-bold" />
-            </Rotulo>
-            <Rotulo texto="Margem (sobre o preço)">
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+            <div className="col-span-2 sm:col-span-1">
+              <Rotulo texto="Preço de venda">
+                <CampoMoeda valor={preco} aoMudar={setPreco} className="font-bold" />
+              </Rotulo>
+            </div>
+            <Rotulo texto="Margem" dica="sobre o preço">
               <CampoNumero
                 valor={Number.isFinite(margem) ? Number(margem.toFixed(1)) : 0}
                 aoMudar={definirMargem}
@@ -146,7 +150,7 @@ export function CalculadoraPreco({ produtos, categorias, inicial }: Props) {
                 casas={1}
               />
             </Rotulo>
-            <Rotulo texto="Markup (sobre o custo)">
+            <Rotulo texto="Markup" dica="sobre o custo">
               <CampoNumero
                 valor={Number.isFinite(markup) ? Number(markup.toFixed(1)) : 0}
                 aoMudar={definirMarkup}

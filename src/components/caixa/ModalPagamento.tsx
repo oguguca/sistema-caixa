@@ -87,7 +87,7 @@ export function ModalPagamento({ comanda, totais, aoFechar, aoConcluir }: Props)
             disabled={!resultado.completo || enviando}
             className="min-w-44"
           >
-            Finalizar <kbd className="rounded bg-black/20 px-1.5 text-sm">Enter</kbd>
+            Finalizar <kbd className="rounded bg-black/20 px-1.5 text-sm pointer-coarse:hidden">Enter</kbd>
           </Botao>
         </>
       }

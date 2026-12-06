@@ -103,15 +103,24 @@ export default function Produtos() {
     <div className={selecionando ? 'pb-28' : 'pb-6'}>
       <Cabecalho titulo="Produtos">
         {produtos.length > 0 && (
-          <Botao onClick={() => (selecionando ? sairDaSelecao() : setSelecionando(true))} aria-pressed={selecionando}>
-            {selecionando ? <X size={20} /> : <CheckSquare size={20} />} {selecionando ? 'Concluir' : 'Selecionar'}
+          <Botao
+            onClick={() => (selecionando ? sairDaSelecao() : setSelecionando(true))}
+            aria-pressed={selecionando}
+            aria-label={selecionando ? 'Concluir seleção' : 'Selecionar produtos'}
+            className="max-sm:px-3"
+          >
+            {selecionando ? <X size={20} /> : <CheckSquare size={20} />}
+            <span className="max-sm:sr-only">{selecionando ? 'Concluir' : 'Selecionar'}</span>
           </Botao>
         )}
-        <Botao onClick={() => setModal('categorias')}>
-          <Tags size={20} /> Categorias
+        <Botao onClick={() => setModal('categorias')} aria-label="Categorias" className="max-sm:px-3">
+          <Tags size={20} />
+          <span className="max-sm:sr-only">Categorias</span>
         </Botao>
-        <Botao variante="primario" onClick={() => setEditando('novo')}>
-          <Plus size={20} /> Novo produto
+        <Botao variante="primario" onClick={() => setEditando('novo')} className="max-sm:px-3.5">
+          <Plus size={20} />
+          <span className="max-sm:hidden">Novo produto</span>
+          <span className="sm:hidden">Novo</span>
         </Botao>
       </Cabecalho>
 
@@ -127,7 +136,7 @@ export default function Produtos() {
           />
         </div>
 
-        <div className="flex gap-2 overflow-x-auto pb-1">
+        <div className="rolagem-x -mx-4 flex gap-2 px-4 md:-mx-6 md:px-6">
           <Chip ativo={filtro === null} onClick={() => setFiltro(null)}>
             Todas ({produtos.length})
           </Chip>
@@ -151,7 +160,7 @@ export default function Produtos() {
         ) : visiveis.length === 0 ? (
           <p className="p-6 text-center text-suave">Nenhum produto encontrado.</p>
         ) : (
-          <ul className="grid gap-2">
+          <ul className="grid grid-cols-1 gap-2 2xl:grid-cols-2">
             {visiveis.map((p) => {
               const categoria = mapaCategorias.get(p.categoriaId)
               const marcado = selecionados.has(p.id!)

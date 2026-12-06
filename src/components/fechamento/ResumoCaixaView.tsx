@@ -8,21 +8,36 @@ import { Secao } from '../Secao'
 export function ResumoCaixaView({ resumo, limiteProdutos = 10 }: { resumo: ResumoCaixa; limiteProdutos?: number }) {
   return (
     <>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <Cartao rotulo="Total vendido" valor={formatarMoeda(resumo.totalVendido)} destaque />
+      {/* No celular: total em cima, ocupando a linha; vendas e ticket lado a lado. */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <Cartao
+          rotulo="Total vendido"
+          valor={formatarMoeda(resumo.totalVendido)}
+          destaque
+          className="col-span-2 sm:col-span-1"
+        />
         <Cartao rotulo="Vendas" valor={String(resumo.quantidadeVendas)} />
         <Cartao rotulo="Ticket médio" valor={formatarMoeda(resumo.ticketMedio)} />
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <Secao titulo="Por forma de pagamento">
           <Tabela
             linhas={[
               ...FORMAS.map((f) => [f.rotulo, formatarMoeda(resumo.porForma[f.forma])] as [string, string]),
-              ...(resumo.descontos > 0 ? [['Descontos dados', `− ${formatarMoeda(resumo.descontos)}`] as [string, string]] : []),
-              ...(resumo.acrescimos > 0 ? [['Acréscimos / serviço', formatarMoeda(resumo.acrescimos)] as [string, string]] : []),
+              ...(resumo.descontos > 0
+                ? [['Descontos dados', `− ${formatarMoeda(resumo.descontos)}`] as [string, string]]
+                : []),
+              ...(resumo.acrescimos > 0
+                ? [['Acréscimos / serviço', formatarMoeda(resumo.acrescimos)] as [string, string]]
+                : []),
               ...(resumo.quantidadeCanceladas > 0
-                ? [[`Canceladas (${resumo.quantidadeCanceladas})`, `${formatarMoeda(resumo.totalCancelado)} fora do total`] as [string, string]]
+                ? [
+                    [
+                      `Canceladas (${resumo.quantidadeCanceladas})`,
+                      `${formatarMoeda(resumo.totalCancelado)} fora do total`,
+                    ] as [string, string],
+                  ]
                 : []),
             ]}
           />
@@ -62,11 +77,23 @@ export function ResumoCaixaView({ resumo, limiteProdutos = 10 }: { resumo: Resum
   )
 }
 
-export function Cartao({ rotulo, valor, destaque, children }: { rotulo: string; valor: string; destaque?: boolean; children?: ReactNode }) {
+export function Cartao({
+  rotulo,
+  valor,
+  destaque,
+  className = '',
+  children,
+}: {
+  rotulo: string
+  valor: string
+  destaque?: boolean
+  className?: string
+  children?: ReactNode
+}) {
   return (
-    <div className="rounded-2xl bg-superficie p-4">
+    <div className={`min-w-0 rounded-[22px] bg-superficie p-4 md:p-5 ${className}`}>
       <div className="text-sm font-semibold text-suave">{rotulo}</div>
-      <div className={`num mt-1 text-3xl font-black ${destaque ? 'text-tinta' : ''}`}>{valor}</div>
+      <div className={`num mt-1 truncate text-2xl font-black md:text-3xl ${destaque ? 'text-tinta' : ''}`}>{valor}</div>
       {children}
     </div>
   )

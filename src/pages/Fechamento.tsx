@@ -30,7 +30,7 @@ export default function Fechamento() {
   return (
     <div className="pb-6">
       <Cabecalho titulo="Fechamento de Caixa" />
-      <div className="grid max-w-5xl gap-4 px-4 md:px-6">
+      <div className="grid grid-cols-1 gap-5 px-4 md:px-6">
         <LembreteBackup />
         {caixa === null && (
           <Secao titulo="Caixa fechado">
@@ -43,18 +43,21 @@ export default function Fechamento() {
           </Secao>
         )}
         {caixa && <CaixaAtual caixa={caixa} aoVerRelatorio={setRelatorio} />}
-        <Historico aoAbrir={setRelatorio} />
-        <Secao titulo="Limpar tudo">
-          <p className="text-suave">
-            Apaga todas as vendas, o caixa aberto, os fechamentos anteriores, as sangrias/suprimentos e as comandas
-            abertas. Use para entregar o sistema zerado ou começar do zero. Produtos continuam cadastrados.
-          </p>
-          <div>
-            <Botao variante="perigo" onClick={() => setLimpando(true)}>
-              <Trash2 size={20} /> Limpar tudo
-            </Botao>
-          </div>
-        </Secao>
+        {/* No computador: histórico e "limpar tudo" lado a lado. */}
+        <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-2">
+          <Historico aoAbrir={setRelatorio} />
+          <Secao titulo="Limpar tudo">
+            <p className="text-suave">
+              Apaga todas as vendas, o caixa aberto, os fechamentos anteriores, as sangrias/suprimentos e as comandas
+              abertas. Use para entregar o sistema zerado ou começar do zero. Produtos continuam cadastrados.
+            </p>
+            <div>
+              <Botao variante="perigo" onClick={() => setLimpando(true)}>
+                <Trash2 size={20} /> Limpar tudo
+              </Botao>
+            </div>
+          </Secao>
+        </div>
       </div>
       {abrindo && <ModalAbrirCaixa aoFechar={() => setAbrindo(false)} />}
       {limpando && <ModalLimparTudo aoFechar={() => setLimpando(false)} />}
@@ -85,73 +88,78 @@ function CaixaAtual({ caixa, aoVerRelatorio }: { caixa: Caixa; aoVerRelatorio: (
   }
 
   return (
-    <>
-      <Secao
-        titulo="Caixa aberto"
-        acoes={
-          <div className="flex flex-wrap gap-2">
-            <Botao onClick={() => aoVerRelatorio(caixa.id!)}>
-              <FileText size={20} /> Relatório
-            </Botao>
-            <Botao variante="primario" onClick={() => setFechando(true)}>
-              <Lock size={20} /> Fechar caixa
-            </Botao>
-          </div>
-        }
-      >
-        <p className="num text-suave">
-          Aberto em {formatarDataHora(caixa.abertoEm)} com fundo de troco de{' '}
-          <strong className="text-texto">{formatarMoeda(caixa.fundoInicial)}</strong>.
-        </p>
-      </Secao>
+    // No computador: números do caixa à esquerda, movimentações e vendas à direita.
+    <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5">
+        <Secao
+          titulo="Caixa aberto"
+          acoes={
+            <div className="flex flex-wrap gap-2">
+              <Botao onClick={() => aoVerRelatorio(caixa.id!)}>
+                <FileText size={20} /> Relatório
+              </Botao>
+              <Botao variante="primario" onClick={() => setFechando(true)}>
+                <Lock size={20} /> Fechar caixa
+              </Botao>
+            </div>
+          }
+        >
+          <p className="num text-suave">
+            Aberto em {formatarDataHora(caixa.abertoEm)} com fundo de troco de{' '}
+            <strong className="text-texto">{formatarMoeda(caixa.fundoInicial)}</strong>.
+          </p>
+        </Secao>
 
-      <ResumoCaixaView resumo={resumo} />
+        <ResumoCaixaView resumo={resumo} />
+      </div>
 
-      <Secao
-        titulo="Sangrias e suprimentos"
-        acoes={
-          <div className="flex flex-wrap gap-2">
-            <Botao onClick={() => setNovoMovimento('sangria')}>
-              <ArrowUpCircle size={20} className="text-perigo" /> Sangria
-            </Botao>
-            <Botao onClick={() => setNovoMovimento('suprimento')}>
-              <ArrowDownCircle size={20} className="text-sucesso" /> Suprimento
-            </Botao>
-          </div>
-        }
-      >
-        {movimentos.length === 0 ? (
-          <p className="text-suave">Nenhuma movimentação neste caixa.</p>
-        ) : (
-          <ul className="grid gap-1">
-            {movimentos.map((m) => (
-              <li key={m.id} className="flex items-center gap-3 border-b border-borda py-2 last:border-0">
-                <span className="num w-14 text-suave">{formatarHora(m.criadoEm)}</span>
-                <span className="min-w-0 flex-1">
-                  <span className="font-semibold capitalize">{m.tipo}</span>
-                  {m.motivo && <span className="block truncate text-sm text-suave">{m.motivo}</span>}
-                </span>
-                <span className={`num font-bold ${m.tipo === 'sangria' ? 'text-perigo' : 'text-sucesso'}`}>
-                  {m.tipo === 'sangria' ? '−' : '+'} {formatarMoeda(m.valor)}
-                </span>
-                <button
-                  type="button"
-                  aria-label="Excluir movimentação"
-                  onClick={() => excluir(m)}
-                  className="flex h-10 w-10 items-center justify-center rounded-full text-suave hover:text-perigo"
-                >
-                  <Trash2 size={18} />
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Secao>
+      <div className="grid grid-cols-1 gap-5">
+        <Secao
+          titulo="Sangrias e suprimentos"
+          acoes={
+            <div className="flex flex-wrap gap-2">
+              <Botao onClick={() => setNovoMovimento('sangria')}>
+                <ArrowUpCircle size={20} className="text-perigo" /> Sangria
+              </Botao>
+              <Botao onClick={() => setNovoMovimento('suprimento')}>
+                <ArrowDownCircle size={20} className="text-sucesso" /> Suprimento
+              </Botao>
+            </div>
+          }
+        >
+          {movimentos.length === 0 ? (
+            <p className="text-suave">Nenhuma movimentação neste caixa.</p>
+          ) : (
+            <ul className="grid gap-1">
+              {movimentos.map((m) => (
+                <li key={m.id} className="flex items-center gap-3 border-b border-borda py-2 last:border-0">
+                  <span className="num w-14 text-suave">{formatarHora(m.criadoEm)}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="font-semibold capitalize">{m.tipo}</span>
+                    {m.motivo && <span className="block truncate text-sm text-suave">{m.motivo}</span>}
+                  </span>
+                  <span className={`num font-bold ${m.tipo === 'sangria' ? 'text-perigo' : 'text-sucesso'}`}>
+                    {m.tipo === 'sangria' ? '−' : '+'} {formatarMoeda(m.valor)}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="Excluir movimentação"
+                    onClick={() => excluir(m)}
+                    className="flex h-10 w-10 items-center justify-center rounded-full text-suave hover:text-perigo"
+                  >
+                    <Trash2 size={18} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Secao>
 
-      <Secao titulo={`Vendas deste caixa (${resumo.quantidadeVendas})`}>
-        <p className="-mt-1 text-sm text-suave">Toque numa venda para corrigir a forma de pagamento ou cancelar.</p>
-        <ListaVendas vendas={[...dados.vendas].reverse()} podeCancelar />
-      </Secao>
+        <Secao titulo={`Vendas deste caixa (${resumo.quantidadeVendas})`}>
+          <p className="-mt-1 text-sm text-suave">Toque numa venda para corrigir a forma de pagamento ou cancelar.</p>
+          <ListaVendas vendas={[...dados.vendas].reverse()} podeCancelar />
+        </Secao>
+      </div>
 
       {novoMovimento && <ModalMovimento tipo={novoMovimento} aoFechar={() => setNovoMovimento(null)} />}
       {fechando && (
@@ -166,7 +174,7 @@ function CaixaAtual({ caixa, aoVerRelatorio }: { caixa: Caixa; aoVerRelatorio: (
           }}
         />
       )}
-    </>
+    </div>
   )
 }
 
@@ -182,7 +190,9 @@ function Historico({ aoAbrir }: { aoAbrir: (id: number) => void }) {
         <ul className="grid gap-1">
           {caixas.slice(0, limite).map((c) => {
             const conferencia =
-              c.valorContado !== undefined && c.valorEsperado !== undefined ? conferir(c.valorContado, c.valorEsperado) : null
+              c.valorContado !== undefined && c.valorEsperado !== undefined
+                ? conferir(c.valorContado, c.valorEsperado)
+                : null
             return (
               <li key={c.id}>
                 <button

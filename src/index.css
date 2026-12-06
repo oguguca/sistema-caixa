@@ -85,6 +85,16 @@
  * Vidro: só na camada de navegação que flutua sobre o conteúdo (barra lateral, barra de abas).
  * Nunca em cartões ou listas. Com "Reduzir transparência" vira superfície opaca.
  */
+/* Faixa de filtros que rola para o lado sem mostrar barra de rolagem (como no iOS). */
+@utility rolagem-x {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 @utility vidro {
   background: var(--c-vidro);
   border: 1px solid var(--c-vidro-borda);

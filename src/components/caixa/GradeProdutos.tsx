@@ -112,7 +112,7 @@ export function GradeProdutos({ produtos, categorias, quantidades, aoTocar, refB
         </div>
 
         {!busca && (
-          <div className="flex gap-2 overflow-x-auto pb-1">
+          <div className="rolagem-x -mx-3 flex gap-2 px-3 md:-mx-4 md:px-4">
             <Aba ativa={abaValida === TODOS} onClick={() => setAba(TODOS)}>
               Todos
             </Aba>
@@ -151,7 +151,7 @@ export function GradeProdutos({ produtos, categorias, quantidades, aoTocar, refB
                 {secao.titulo && (
                   <h3 className="px-1 text-[13px] font-semibold tracking-wide text-suave uppercase">{secao.titulo}</h3>
                 )}
-                <div className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-3">
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-3 xl:grid-cols-[repeat(auto-fill,minmax(10rem,1fr))]">
                   {secao.produtos.map((p) => {
                     const qtd = quantidades.get(p.id!) ?? 0
                     return (
