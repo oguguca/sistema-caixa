@@ -20,6 +20,17 @@ export function descreverSinc(s: EstadoSinc) {
   return { Icone: Cloud, texto: 'Tudo salvo na nuvem', cor: 'text-sucesso' }
 }
 
+/** Traduz o erro técnico da sincronização para algo que o dono do comércio entenda e saiba resolver. */
+function explicarErro(erro: string): string {
+  if (/could not find the table|schema cache|relation .* does not exist/i.test(erro))
+    return 'O banco na nuvem ainda não foi criado. Rode o arquivo supabase/schema.sql no Supabase.'
+  if (/jwt|token|not authorized|permission denied|401|403/i.test(erro))
+    return 'O login venceu. Saia da conta e entre de novo.'
+  if (/fetch|network|failed to load|timeout/i.test(erro))
+    return 'Sem conexão com o servidor. Tentamos de novo sozinhos.'
+  return 'Tentamos de novo em alguns segundos. Seus dados continuam salvos neste aparelho.'
+}
+
 export function SecaoConta() {
   const conta = useConta()
   const sinc = useSincronizacao()
@@ -54,7 +65,7 @@ export function SecaoConta() {
       <p className={`flex items-center gap-2 font-semibold ${cor}`} aria-live="polite">
         <Icone size={20} className={sinc.fase === 'sincronizando' ? 'motion-safe:animate-spin' : ''} /> {texto}
       </p>
-      {sinc.fase === 'erro' && sinc.erro && <p className="text-sm text-suave">{sinc.erro}</p>}
+      {sinc.fase === 'erro' && sinc.erro && <p className="text-sm text-suave">{explicarErro(sinc.erro)}</p>}
       {sinc.ultimaVez && <p className="text-sm text-suave">Última sincronização às {formatarHora(sinc.ultimaVez)}.</p>}
       <div className="flex flex-wrap gap-2">
         <Botao onClick={() => sincronizarAgora()} disabled={sinc.fase === 'sincronizando'}>

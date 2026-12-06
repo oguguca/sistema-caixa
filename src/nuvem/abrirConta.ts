@@ -9,6 +9,17 @@ import { iniciarSincronizacao, marcadorNoNavegador } from './sincronizador'
  * `iniciar` liga a sincronização e devolve a função que a desliga.
  */
 export function abrirBancoDaConta(usuarioId: string) {
+  // Reaproveita a conta já aberta: o React pode montar a tela duas vezes, e um segundo banco
+  // fecharia o primeiro, deixando a sincronização presa a um banco fechado.
+  if (contaAberta?.usuarioId === usuarioId) return contaAberta.conta
+  const conta = criarConta(usuarioId)
+  contaAberta = { usuarioId, conta }
+  return conta
+}
+
+let contaAberta: { usuarioId: string; conta: ReturnType<typeof criarConta> } | null = null
+
+function criarConta(usuarioId: string) {
   const banco = new BancoCaixa(nomeBancoDoUsuario(usuarioId))
   const fila = filaNoNavegador(`sincExclusoes:${usuarioId}`)
   let avisarMudanca = () => {}
