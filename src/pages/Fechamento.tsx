@@ -9,6 +9,7 @@ import { ListaVendas } from '../components/fechamento/ListaVendas'
 import { ModalMovimento } from '../components/fechamento/ModalMovimento'
 import { RelatorioCaixa } from '../components/fechamento/RelatorioCaixa'
 import { ResumoCaixaView } from '../components/fechamento/ResumoCaixaView'
+import { LembreteBackup } from '../components/LembreteBackup'
 import { Secao } from '../components/Secao'
 import { excluirMovimento, useCaixaAberto, useCaixasFechados, useDadosCaixa } from '../db/caixa'
 import { useComandas } from '../db/comandas'
@@ -28,6 +29,7 @@ export default function Fechamento() {
     <div className="pb-6">
       <Cabecalho titulo="Fechamento de Caixa" />
       <div className="grid max-w-5xl gap-4 px-4 md:px-6">
+        <LembreteBackup />
         {caixa === null && (
           <Secao titulo="Caixa fechado">
             <p className="text-suave">Abra o caixa informando o fundo de troco para começar a vender.</p>

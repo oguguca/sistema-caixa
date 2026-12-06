@@ -1,26 +1,26 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { DatabaseBackup, Upload } from 'lucide-react'
-import { gerarBackup, restaurarBackup, resumirBackup, validarBackup } from '../db/backup'
-import { baixarArquivo, carimboArquivo } from '../utils/arquivo'
+import { restaurarBackup, resumirBackup, validarBackup } from '../db/backup'
+import { baixarBackup, protegerArmazenamento, useUltimoBackup } from '../db/backupLocal'
 import { formatarDataHora } from '../utils/data'
 import { useAvisar } from './Avisos'
 import { Botao } from './Botao'
 import { useConfirmar } from './Confirmacao'
 import { Secao } from './Secao'
 
-const CHAVE_ULTIMO = 'ultimoBackup'
-
 export function SecaoBackup() {
   const avisar = useAvisar()
   const confirmar = useConfirmar()
   const entrada = useRef<HTMLInputElement>(null)
-  const [ultimo, setUltimo] = useState(() => Number(localStorage.getItem(CHAVE_ULTIMO)) || null)
+  const ultimo = useUltimoBackup()
+  const [protegido, setProtegido] = useState<boolean | null>(null)
+
+  useEffect(() => {
+    protegerArmazenamento().then(setProtegido)
+  }, [])
 
   const baixar = async () => {
-    const backup = await gerarBackup()
-    baixarArquivo(`backup-caixa_${carimboArquivo()}.json`, JSON.stringify(backup))
-    localStorage.setItem(CHAVE_ULTIMO, String(backup.criadoEm))
-    setUltimo(backup.criadoEm)
+    await baixarBackup()
     avisar('Backup baixado')
   }
 
@@ -63,6 +63,19 @@ export function SecaoBackup() {
         Último backup baixado neste aparelho:{' '}
         <strong className={ultimo ? '' : 'text-alerta'}>{ultimo ? formatarDataHora(ultimo) : 'nunca'}</strong>
       </p>
+      {protegido !== null && (
+        <p className="text-sm">
+          Proteção contra limpeza automática do navegador:{' '}
+          {protegido ? (
+            <strong className="text-sucesso">ativa</strong>
+          ) : (
+            <>
+              <strong className="text-alerta">não concedida</strong>
+              <span className="text-suave"> (instalar o sistema como aplicativo costuma liberar)</span>
+            </>
+          )}
+        </p>
+      )}
       <div className="flex flex-wrap gap-2">
         <Botao variante="primario" onClick={baixar}>
           <DatabaseBackup size={20} /> Baixar backup

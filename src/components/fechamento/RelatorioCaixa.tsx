@@ -6,6 +6,7 @@ import { formatarMoeda } from '../../utils/dinheiro'
 import { calcularFechamento, conferir } from '../../utils/fechamento'
 import { relatorioCaixaCsv } from '../../utils/relatorio'
 import { Botao } from '../Botao'
+import { LembreteBackup } from '../LembreteBackup'
 import { Secao } from '../Secao'
 import { ListaVendas } from './ListaVendas'
 import { ResumoCaixaView, Tabela } from './ResumoCaixaView'
@@ -41,6 +42,7 @@ export function RelatorioCaixa({ caixaId, aoVoltar }: { caixaId: number; aoVolta
       </header>
 
       <div className="grid max-w-5xl gap-4 px-4 md:px-6">
+        <LembreteBackup />
         <div>
           <h1 className="text-2xl font-bold">Relatório de caixa</h1>
           <p className="num text-suave">
