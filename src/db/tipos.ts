@@ -95,6 +95,8 @@ export interface Venda {
   recebidoDinheiro: number
   troco: number
   criadaEm: number
+  /** Preenchido quando a venda é cancelada (estorno). Vendas canceladas ficam fora de todos os totais. */
+  canceladaEm?: number
 }
 
 export interface Caixa {

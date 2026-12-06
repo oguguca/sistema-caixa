@@ -112,3 +112,37 @@ describe('conferir', () => {
     expect(conferir(9800, 10000)).toEqual({ diferenca: -200, situacao: 'falta' })
   })
 })
+
+describe('vendas canceladas no fechamento', () => {
+  const valida = venda({
+    itens: [item(1, 'Cerveja', 700, 1)],
+    subtotal: 700,
+    total: 700,
+    pagamentos: [{ forma: 'dinheiro', valor: 700 }],
+    recebidoDinheiro: 1000,
+    troco: 300,
+  })
+  const cancelada = venda({
+    itens: [item(2, 'Fritas', 3500, 1)],
+    subtotal: 3500,
+    total: 3500,
+    pagamentos: [{ forma: 'dinheiro', valor: 3500 }],
+    recebidoDinheiro: 5000,
+    troco: 1500,
+    canceladaEm: 1,
+  })
+  const r = calcularFechamento(caixa, [valida, cancelada], [])
+
+  it('ficam fora dos totais, das formas, da gaveta e dos mais vendidos', () => {
+    expect(r.totalVendido).toBe(700)
+    expect(r.quantidadeVendas).toBe(1)
+    expect(r.porForma.dinheiro).toBe(700)
+    expect(r.dinheiroEsperado).toBe(10000 + 1000 - 300)
+    expect(r.maisVendidos.map((p) => p.nome)).toEqual(['Cerveja'])
+  })
+
+  it('são contadas à parte', () => {
+    expect(r.quantidadeCanceladas).toBe(1)
+    expect(r.totalCancelado).toBe(3500)
+  })
+})

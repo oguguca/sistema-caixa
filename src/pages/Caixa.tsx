@@ -165,7 +165,16 @@ export default function Caixa() {
           }}
         />
       )}
-      {vendaConcluida && <ModalVendaConcluida venda={vendaConcluida} aoFechar={() => setVendaConcluida(null)} />}
+      {vendaConcluida && (
+        <ModalVendaConcluida
+          venda={vendaConcluida}
+          aoFechar={() => setVendaConcluida(null)}
+          aoCorrigir={(id) => {
+            setVendaConcluida(null)
+            setAtivaId(id)
+          }}
+        />
+      )}
     </div>
   )
 }

@@ -1,4 +1,5 @@
 import type { Venda } from '../db/tipos'
+import { vendasValidas } from './fechamento'
 
 export interface LucroProduto {
   produtoId: number
@@ -39,7 +40,7 @@ export function calcularLucro(vendas: Venda[]): RelatorioLucro {
   let acrescimos = 0
   let receita = 0
 
-  for (const venda of vendas) {
+  for (const venda of vendasValidas(vendas)) {
     descontos += venda.desconto
     acrescimos += venda.acrescimo
     receita += venda.total
@@ -72,7 +73,7 @@ export function calcularLucro(vendas: Venda[]): RelatorioLucro {
 
   const lucroBruto = receita - custo
   return {
-    quantidadeVendas: vendas.length,
+    quantidadeVendas: vendasValidas(vendas).length,
     receitaItens,
     descontos,
     acrescimos,

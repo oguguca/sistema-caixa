@@ -4,10 +4,10 @@ import { baixarArquivo, carimboArquivo } from '../../utils/arquivo'
 import { formatarDataHora, formatarHora } from '../../utils/data'
 import { formatarMoeda } from '../../utils/dinheiro'
 import { calcularFechamento, conferir } from '../../utils/fechamento'
-import { ROTULO_FORMA } from '../../utils/pagamento'
 import { relatorioCaixaCsv } from '../../utils/relatorio'
 import { Botao } from '../Botao'
 import { Secao } from '../Secao'
+import { ListaVendas } from './ListaVendas'
 import { ResumoCaixaView, Tabela } from './ResumoCaixaView'
 
 /** Relatório completo de um caixa (aberto ou fechado), com impressão e exportação. */
@@ -76,29 +76,8 @@ export function RelatorioCaixa({ caixaId, aoVoltar }: { caixaId: number; aoVolta
           </Secao>
         )}
 
-        <Secao titulo={`Vendas (${vendas.length})`}>
-          {vendas.length === 0 ? (
-            <p className="text-suave">Nenhuma venda.</p>
-          ) : (
-            <ul className="grid gap-1">
-              {vendas.map((v) => (
-                <li key={v.id} className="num grid grid-cols-[3.5rem_1fr_auto] gap-x-3 border-b border-borda py-2 last:border-0">
-                  <span className="text-suave">{formatarHora(v.criadaEm)}</span>
-                  <span className="min-w-0">
-                    <span className="font-semibold">{v.identificacao}</span>
-                    <span className="block text-sm text-suave">
-                      {v.itens.map((i) => `${i.quantidade}× ${i.nome}`).join(', ')}
-                    </span>
-                    <span className="block text-sm text-suave">
-                      {v.pagamentos.map((p) => `${ROTULO_FORMA[p.forma]} ${formatarMoeda(p.valor)}`).join(' + ')}
-                      {v.troco > 0 && ` · troco ${formatarMoeda(v.troco)}`}
-                    </span>
-                  </span>
-                  <span className="text-right font-bold">{formatarMoeda(v.total)}</span>
-                </li>
-              ))}
-            </ul>
-          )}
+        <Secao titulo={`Vendas (${resumo.quantidadeVendas})`}>
+          <ListaVendas vendas={vendas} />
         </Secao>
       </div>
     </div>

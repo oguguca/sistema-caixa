@@ -24,14 +24,20 @@ export interface ResumoCaixa {
   /** Fundo + recebido em dinheiro − trocos − sangrias + suprimentos. */
   dinheiroEsperado: number
   maisVendidos: ProdutoVendido[]
+  /** Vendas canceladas (estornos), que não entram nos números acima. */
+  quantidadeCanceladas: number
+  totalCancelado: number
 }
 
 const somar = <T>(lista: T[], valor: (item: T) => number) => lista.reduce((s, item) => s + valor(item), 0)
 
+/** Só as vendas válidas: canceladas não contam em nenhum total. */
+export const vendasValidas = (vendas: Venda[]) => vendas.filter((v) => !v.canceladaEm)
+
 /** Agrupa os itens vendidos por produto, do mais vendido para o menos vendido. */
 export function produtosVendidos(vendas: Venda[]): ProdutoVendido[] {
   const mapa = new Map<number, ProdutoVendido>()
-  for (const venda of vendas) {
+  for (const venda of vendasValidas(vendas)) {
     for (const item of venda.itens) {
       const atual = mapa.get(item.produtoId) ?? { produtoId: item.produtoId, nome: item.nome, quantidade: 0, total: 0 }
       atual.quantidade += item.quantidade
@@ -43,7 +49,9 @@ export function produtosVendidos(vendas: Venda[]): ProdutoVendido[] {
   return [...mapa.values()].sort((a, b) => b.quantidade - a.quantidade || b.total - a.total)
 }
 
-export function calcularFechamento(caixa: Caixa, vendas: Venda[], movimentos: Movimento[]): ResumoCaixa {
+export function calcularFechamento(caixa: Caixa, todas: Venda[], movimentos: Movimento[]): ResumoCaixa {
+  const vendas = vendasValidas(todas)
+  const canceladas = todas.filter((v) => v.canceladaEm)
   const totalVendido = somar(vendas, (v) => v.total)
   const porForma: Record<FormaPagamento, number> = { dinheiro: 0, pix: 0, debito: 0, credito: 0 }
   for (const venda of vendas) for (const p of venda.pagamentos) porForma[p.forma] += p.valor
@@ -73,6 +81,8 @@ export function calcularFechamento(caixa: Caixa, vendas: Venda[], movimentos: Mo
     suprimentos,
     dinheiroEsperado: caixa.fundoInicial + recebidoDinheiro - trocos - sangrias + suprimentos,
     maisVendidos: produtosVendidos(vendas),
+    quantidadeCanceladas: canceladas.length,
+    totalCancelado: somar(canceladas, (v) => v.total),
   }
 }
 

@@ -5,6 +5,7 @@ import { Cabecalho } from '../components/Cabecalho'
 import { useConfirmar } from '../components/Confirmacao'
 import { ModalAbrirCaixa } from '../components/fechamento/ModalAbrirCaixa'
 import { ModalFecharCaixa } from '../components/fechamento/ModalFecharCaixa'
+import { ListaVendas } from '../components/fechamento/ListaVendas'
 import { ModalMovimento } from '../components/fechamento/ModalMovimento'
 import { RelatorioCaixa } from '../components/fechamento/RelatorioCaixa'
 import { ResumoCaixaView } from '../components/fechamento/ResumoCaixaView'
@@ -129,6 +130,11 @@ function CaixaAtual({ caixa, aoVerRelatorio }: { caixa: Caixa; aoVerRelatorio: (
             ))}
           </ul>
         )}
+      </Secao>
+
+      <Secao titulo={`Vendas deste caixa (${resumo.quantidadeVendas})`}>
+        <p className="-mt-1 text-sm text-suave">Toque numa venda para corrigir a forma de pagamento ou cancelar.</p>
+        <ListaVendas vendas={[...dados.vendas].reverse()} podeCancelar />
       </Secao>
 
       {novoMovimento && <ModalMovimento tipo={novoMovimento} aoFechar={() => setNovoMovimento(null)} />}

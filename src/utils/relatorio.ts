@@ -21,6 +21,9 @@ export function relatorioCaixaCsv({ caixa, vendas, movimentos }: DadosCaixa): st
   add('Ticket médio', formatarValor(r.ticketMedio))
   add('Descontos', formatarValor(r.descontos))
   add('Acréscimos', formatarValor(r.acrescimos))
+  if (r.quantidadeCanceladas > 0) {
+    add(`Vendas canceladas (${r.quantidadeCanceladas}), fora do total`, formatarValor(r.totalCancelado))
+  }
   add()
   add('Forma de pagamento', 'Valor (R$)')
   for (const [forma, valor] of Object.entries(r.porForma)) add(ROTULO_FORMA[forma as keyof typeof ROTULO_FORMA], formatarValor(valor))
@@ -44,7 +47,7 @@ export function relatorioCaixaCsv({ caixa, vendas, movimentos }: DadosCaixa): st
   add('Movimentação', 'Hora', 'Valor (R$)', 'Motivo')
   for (const m of movimentos) add(m.tipo, formatarHora(m.criadoEm), formatarValor(m.valor), m.motivo ?? '')
   add()
-  add('Hora', 'Comanda', 'Itens', 'Total (R$)', 'Pagamento', 'Troco (R$)')
+  add('Hora', 'Comanda', 'Itens', 'Total (R$)', 'Pagamento', 'Troco (R$)', 'Situação')
   for (const v of vendas) {
     add(
       formatarHora(v.criadaEm),
@@ -53,6 +56,7 @@ export function relatorioCaixaCsv({ caixa, vendas, movimentos }: DadosCaixa): st
       formatarValor(v.total),
       v.pagamentos.map((p) => `${ROTULO_FORMA[p.forma]} ${formatarValor(p.valor)}`).join(' + '),
       formatarValor(v.troco),
+      v.canceladaEm ? 'Cancelada' : 'OK',
     )
   }
 

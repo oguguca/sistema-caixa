@@ -35,3 +35,30 @@ export async function finalizarVenda(comandaId: number, entradas: EntradaPagamen
     return venda
   })
 }
+
+/**
+ * Cancela (estorna) uma venda do caixa aberto. O registro fica no histórico marcado como cancelado
+ * e sai de todos os totais. Com `voltarParaComanda`, os itens voltam para uma comanda aberta,
+ * útil para corrigir a forma de pagamento. Devolve o id da comanda criada.
+ */
+export async function cancelarVenda(vendaId: number, voltarParaComanda: boolean): Promise<number | undefined> {
+  return db.transaction('rw', db.vendas, db.caixas, db.comandas, async () => {
+    const venda = await db.vendas.get(vendaId)
+    if (!venda) throw new Error('Venda não encontrada.')
+    if (venda.canceladaEm) throw new Error('Esta venda já foi cancelada.')
+    const caixa = await db.caixas.get(venda.caixaId)
+    if (caixa?.status !== 'aberto') throw new Error('Só dá para cancelar vendas do caixa aberto.')
+
+    await db.vendas.update(vendaId, { canceladaEm: Date.now() })
+    if (!voltarParaComanda) return undefined
+
+    // A venda guarda desconto e acréscimo em reais; na comanda eles voltam como valor fixo.
+    return (await db.comandas.add({
+      identificacao: venda.identificacao,
+      itens: venda.itens,
+      desconto: venda.desconto > 0 ? { tipo: 'valor', valor: venda.desconto } : undefined,
+      acrescimo: venda.acrescimo > 0 ? { tipo: 'valor', valor: venda.acrescimo } : undefined,
+      abertaEm: Date.now(),
+    })) as number
+  })
+}

@@ -21,6 +21,9 @@ export function ResumoCaixaView({ resumo, limiteProdutos = 10 }: { resumo: Resum
               ...FORMAS.map((f) => [f.rotulo, formatarMoeda(resumo.porForma[f.forma])] as [string, string]),
               ...(resumo.descontos > 0 ? [['Descontos dados', `− ${formatarMoeda(resumo.descontos)}`] as [string, string]] : []),
               ...(resumo.acrescimos > 0 ? [['Acréscimos / serviço', formatarMoeda(resumo.acrescimos)] as [string, string]] : []),
+              ...(resumo.quantidadeCanceladas > 0
+                ? [[`Canceladas (${resumo.quantidadeCanceladas})`, `${formatarMoeda(resumo.totalCancelado)} fora do total`] as [string, string]]
+                : []),
             ]}
           />
         </Secao>

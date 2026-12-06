@@ -91,3 +91,12 @@ describe('intervaloPeriodo', () => {
     })
   })
 })
+
+describe('calcularLucro com venda cancelada', () => {
+  it('ignora a venda cancelada', () => {
+    const cancelada = { ...venda([item(1, 'Cerveja', 700, 400, 5)]), canceladaEm: 1 }
+    const r = calcularLucro([venda([item(1, 'Cerveja', 700, 400, 1)]), cancelada])
+    expect(r.receita).toBe(700)
+    expect(r.quantidadeVendas).toBe(1)
+  })
+})
