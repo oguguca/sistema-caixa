@@ -175,7 +175,7 @@ export function ModalPagamento({ comanda, totais, aoFechar, aoConcluir }: Props)
               aria-checked={forma === f.forma}
               onClick={() => trocarForma(f.forma)}
               className={`flex min-h-18 flex-col items-center justify-center gap-1 rounded-2xl text-sm font-semibold transition-colors ${
-                forma === f.forma ? 'border-tinta bg-destaque/15 text-texto' : 'border-borda text-suave'
+                forma === f.forma ? 'bg-texto text-fundo' : 'bg-preenchimento text-texto hover:brightness-95'
               }`}
             >
               {ICONES[f.forma]}
@@ -196,7 +196,7 @@ export function ModalPagamento({ comanda, totais, aoFechar, aoConcluir }: Props)
                 +{c / 100}
               </Botao>
             ))}
-            <Botao tamanho="lg" variante="primario" onClick={() => setValor(restante)}>
+            <Botao tamanho="lg" onClick={() => setValor(restante)}>
               Exato
             </Botao>
             <Botao tamanho="lg" variante="fantasma" onClick={() => setValor(0)} disabled={valor === 0}>
