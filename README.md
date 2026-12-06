@@ -3,7 +3,9 @@
 Frente de caixa e fechamento de caixa para pequenos comércios: adega, bar, restaurante, lanchonete.
 
 - Rápido no balcão: um toque lança o produto, uma venda em dinheiro fecha em 3 toques.
-- Funciona **offline**, sem servidor e sem mensalidade. Os dados ficam no próprio aparelho.
+- Cada comércio entra com a **própria conta** (Google ou e-mail) e os dados ficam salvos na nuvem, separados por conta.
+- Funciona **offline**: vende sem internet e envia tudo para a nuvem quando a conexão volta.
+- Pensado para o balcão e para o celular: telas aproveitam monitores largos e cabem numa mão.
 - Pode ser instalado como aplicativo (PWA) no celular, tablet ou computador.
 - Visual inspirado nos aplicativos da Apple: navegação em vidro, botões em cápsula e cores que respeitam "Aumentar contraste", "Reduzir transparência" e "Reduzir movimento".
 - Tema automático (segue o claro/escuro do aparelho), claro ou escuro, em **Ajustes → Aparência**.
@@ -47,6 +49,14 @@ Frente de caixa e fechamento de caixa para pequenos comércios: adega, bar, rest
 - Categorias editáveis e reordenáveis, com a ordem dos grupos definida pelo dono.
 - Seleção de vários produtos (ou todos) para excluir de uma vez, em **Produtos → Selecionar**.
 
+**Conta e nuvem**
+- Entrar com Google ou com e-mail e senha. No cadastro por e-mail chega um código de 6 dígitos para ativar a conta.
+- Esqueceu a senha: um código chega no e-mail e a senha nova é criada na hora.
+- Cada conta tem os próprios produtos, vendas e caixas. Um comércio nunca vê os dados de outro.
+- Os dados ficam no aparelho e na nuvem. Entrando com a mesma conta em outro aparelho, tudo aparece lá.
+- Sem internet o caixa continua funcionando; as alterações esperam e sobem sozinhas quando a conexão volta.
+- O estado da sincronização aparece na barra lateral e em **Ajustes → Conta** ("Tudo salvo na nuvem", "Sem internet"...).
+
 **Tutorial**
 - Na primeira vez que cada aba é aberta, um passo a passo explica como usá-la (ex.: em Produtos, como criar categorias e cadastrar produtos).
 - O botão **?** no topo de cada tela reabre o tutorial; em **Ajustes → Tutoriais** dá para mostrar todos de novo.
@@ -54,6 +64,7 @@ Frente de caixa e fechamento de caixa para pequenos comércios: adega, bar, rest
 ## Requisitos
 
 - [Node.js](https://nodejs.org) 20 ou superior.
+- Um projeto no [Supabase](https://supabase.com) (o plano gratuito basta) para login e nuvem.
 
 ## Instalar e rodar
 
@@ -64,7 +75,20 @@ npm run dev
 
 Abra o endereço que aparece no terminal (normalmente http://localhost:5173).
 
-O sistema começa vazio, sem nenhum produto: cada usuário cadastra os produtos que vende em **Produtos → Novo produto**, guiado pelo tutorial da tela. Os dados ficam em cada aparelho, então testes feitos no seu computador não aparecem no aparelho do cliente.
+O sistema começa vazio, sem nenhum produto: cada usuário cria a conta e cadastra os produtos que vende em **Produtos → Novo produto**, guiado pelo tutorial da tela. Os testes feitos na sua conta não aparecem na conta do cliente.
+
+### Configurar o Supabase (login e nuvem)
+
+1. Crie um projeto no Supabase.
+2. Em **SQL Editor**, rode o conteúdo de [`supabase/schema.sql`](supabase/schema.sql). Ele cria a tabela `registros` e as regras que deixam cada conta ver só os próprios dados.
+3. Copie `.env.example` para `.env.local` e preencha com a **Project URL** e a **Publishable key** (em **Project Settings → API Keys**).
+4. Em **Authentication → Sign In / Providers**, deixe o **Email** ativo com confirmação de e-mail. Para o código de 6 dígitos, use `{{ .Token }}` nos modelos de e-mail **Confirm signup** e **Reset password**.
+5. Para entrar com Google, crie um cliente OAuth no Google Cloud e cole o Client ID e o Client Secret em **Authentication → Sign In / Providers → Google**.
+6. Para enviar e-mails sem o limite do Supabase, configure um SMTP próprio em **Authentication → Emails → SMTP Settings**.
+
+> **Nunca** coloque no código ou no `.env.local` a Secret key (service_role), a senha do banco, o Client Secret do Google ou a senha do SMTP. O app só precisa da URL e da Publishable key; quem protege os dados são as regras do `schema.sql`.
+
+Reinicie o `npm run dev` depois de mudar o `.env.local`.
 
 ## Scripts
 
@@ -80,6 +104,12 @@ O sistema começa vazio, sem nenhum produto: cada usuário cadastra os produtos 
 `npm run build` gera arquivos estáticos na pasta `dist/`. Basta publicá-los em qualquer hospedagem de sites estáticos (Netlify, Vercel, GitHub Pages, Cloudflare Pages...).
 
 Para instalar como aplicativo e funcionar offline, o site precisa estar em **HTTPS** (ou em `localhost`). Depois de aberto uma vez, o sistema continua funcionando sem internet.
+
+Antes de publicar:
+
+- Cadastre `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` nas variáveis de ambiente da hospedagem (elas entram no build).
+- No Supabase, em **Authentication → URL Configuration**, coloque o endereço do site em **Site URL** e em **Redirect URLs**.
+- No Google Cloud, adicione o endereço do site em **Origens JavaScript autorizadas** do cliente OAuth.
 
 ## Como usar no dia a dia
 
@@ -104,13 +134,15 @@ Para instalar como aplicativo e funcionar offline, o site precisa estar em **HTT
 
 ## Importante: onde ficam os dados
 
-Os dados ficam guardados **no navegador de cada aparelho** (IndexedDB). Isso significa:
+Os dados ficam em dois lugares: **no navegador do aparelho** (IndexedDB, um banco por conta) e **na nuvem** (Supabase). Isso significa:
 
-- O celular e o computador **não compartilham** os dados entre si. Cada aparelho tem o seu caixa.
-- Limpar os dados do navegador ou desinstalar o app **apaga tudo**.
-- Faça backup com frequência em **Ajustes → Baixar backup** e guarde o arquivo em outro lugar.
-- O sistema pede ao navegador para não apagar os dados sozinho e avisa em **Fechamento** quando há vendas sem backup há 3 dias ou mais.
-- Para passar os dados para outro aparelho, use **Ajustes → Restaurar backup** nele.
+- O caixa abre e vende mesmo sem internet. O que foi feito offline sobe para a nuvem quando a conexão volta.
+- Celular e computador **compartilham** os dados quando entram com a mesma conta.
+- Se duas pessoas alterarem o mesmo registro ao mesmo tempo, vale a última alteração enviada.
+- Limpar os dados do navegador apaga só o que ainda **não** chegou à nuvem. O resto volta no próximo login.
+- Sair da conta não apaga nada: as alterações pendentes ficam guardadas no aparelho e sobem no próximo login.
+- Quem já usava o sistema antes do login é convidado, no primeiro acesso, a levar os dados do aparelho para a conta.
+- O backup em arquivo continua em **Ajustes → Baixar backup**. O aviso em **Fechamento** só aparece se houver vendas que ainda não chegaram à nuvem.
 
 ## Estrutura do projeto
 
@@ -119,12 +151,16 @@ src/
 ├─ components/   Componentes de tela (botões, campos, modais, caixa, fechamento, lucro)
 ├─ pages/        Telas: Caixa, Produtos, Lucro, Fechamento, Configurações
 ├─ db/           Banco local (Dexie), modelos de dados, seed e backup
+├─ nuvem/        Supabase: login, conta aberta e sincronização em segundo plano
+├─ sync/         Regras da sincronização (o que enviar, receber e excluir), com testes
 ├─ hooks/        Rotas, tema e atalhos de teclado
 └─ utils/        Cálculos (comanda, troco, fechamento, precificação, lucro), formatação e CSV do relatório
+supabase/
+└─ schema.sql    Tabela da nuvem e regras de acesso por conta
 ```
 
 Todos os valores em dinheiro são guardados em **centavos (números inteiros)** para evitar erros de arredondamento. Os cálculos ficam em `src/utils` e são cobertos por testes (`npm test`).
 
 ## Tecnologias
 
-React, TypeScript, Vite, Tailwind CSS, Dexie (IndexedDB), vite-plugin-pwa e Vitest.
+React, TypeScript, Vite, Tailwind CSS, Dexie (IndexedDB), Supabase (login e nuvem), vite-plugin-pwa e Vitest.
