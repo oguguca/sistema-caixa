@@ -12,6 +12,7 @@ import { useCaixaAberto } from '../db/caixa'
 import { criarComanda, definirAjustes, lancarProduto, useComandas } from '../db/comandas'
 import { useConfig } from '../db/config'
 import { useAtalho } from '../hooks/useAtalho'
+import { useTelaAcesa } from '../hooks/useTelaAcesa'
 import { useCategorias, useProdutos } from '../db/produtos'
 import { useMaisVendidos } from '../db/vendas'
 import type { Produto, Venda } from '../db/tipos'
@@ -58,6 +59,7 @@ export default function Caixa() {
   }
 
   const lancar = async (produto: Produto) => {
+    navigator.vibrate?.(12) // toque curto de confirmação no celular (Android)
     const id = await garantirComanda()
     await lancarProduto(id, produto)
   }
@@ -78,6 +80,7 @@ export default function Caixa() {
   }
 
   const refBusca = useRef<HTMLInputElement>(null)
+  useTelaAcesa()
   useAtalho('F2', cobrar, { emCampos: true })
   useAtalho('/', () => refBusca.current?.focus())
   useAtalho('F4', async () => setAtivaId(await criarComanda()), { emCampos: true })
