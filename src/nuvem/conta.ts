@@ -5,6 +5,7 @@ import { nuvemConfigurada, supabase } from './supabase'
 export interface Usuario {
   id: string
   email: string
+  nome: string
 }
 
 type Estado = { carregando: true } | { carregando: false; usuario: Usuario | null }
@@ -31,7 +32,10 @@ function publicar(novo: Estado) {
 }
 
 function entrar(user: User) {
-  const usuario = { id: user.id, email: user.email ?? '' }
+  const meta = user.user_metadata ?? {}
+  // Cadastro por e-mail grava "nome"; o Google manda "full_name" ou "name".
+  const nome = String(meta.nome ?? meta.full_name ?? meta.name ?? '')
+  const usuario = { id: user.id, email: user.email ?? '', nome }
   localStorage.setItem(CHAVE, JSON.stringify(usuario))
   publicar({ carregando: false, usuario })
 }

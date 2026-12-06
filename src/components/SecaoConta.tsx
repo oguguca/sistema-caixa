@@ -25,7 +25,7 @@ export function SecaoConta() {
   const sinc = useSincronizacao()
   const confirmar = useConfirmar()
   const { Icone, texto, cor } = descreverSinc(sinc)
-  const email = !conta.carregando && conta.usuario ? conta.usuario.email : ''
+  const usuario = !conta.carregando ? conta.usuario : null
 
   const sair = async () => {
     const ok = await confirmar({
@@ -48,7 +48,8 @@ export function SecaoConta() {
   return (
     <Secao titulo="Conta">
       <p>
-        Conectado como <strong>{email}</strong>
+        Conectado como <strong>{usuario?.nome || usuario?.email}</strong>
+        {usuario?.nome && <span className="text-suave"> ({usuario.email})</span>}
       </p>
       <p className={`flex items-center gap-2 font-semibold ${cor}`} aria-live="polite">
         <Icone size={20} className={sinc.fase === 'sincronizando' ? 'motion-safe:animate-spin' : ''} /> {texto}

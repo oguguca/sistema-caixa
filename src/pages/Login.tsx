@@ -35,6 +35,8 @@ export default function Login() {
   const [modo, setModo] = useState<Modo>('entrar')
   const [email, setEmail] = useState('')
   const [senha, setSenha] = useState('')
+  const [confirmacao, setConfirmacao] = useState('')
+  const [nome, setNome] = useState('')
   const [codigo, setCodigo] = useState('')
   const [verSenha, setVerSenha] = useState(false)
   const [erro, setErro] = useState('')
@@ -54,6 +56,7 @@ export default function Login() {
     setErro('')
     setAviso('')
     setCodigo('')
+    setConfirmacao('')
   }
 
   /** Roda a ação mostrando "aguarde" e traduzindo o erro. */
@@ -93,11 +96,24 @@ export default function Login() {
     })
   }
 
+  /** Confere a senha nova antes de enviar. Devolve a mensagem de erro, ou vazio se estiver tudo certo. */
+  const problemaNaSenha = () => {
+    if (senha.length < SENHA_MINIMA) return `A senha precisa ter pelo menos ${SENHA_MINIMA} caracteres.`
+    if (senha !== confirmacao) return 'As duas senhas não são iguais. Digite de novo.'
+    return ''
+  }
+
   const criar = (e: FormEvent) => {
     e.preventDefault()
-    if (senha.length < SENHA_MINIMA) return setErro(`A senha precisa ter pelo menos ${SENHA_MINIMA} caracteres.`)
+    if (!nome.trim()) return setErro('Digite o seu nome.')
+    const problema = problemaNaSenha()
+    if (problema) return setErro(problema)
     executar(async () => {
-      const { data, error } = await supabase.auth.signUp({ email, password: senha })
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password: senha,
+        options: { data: { nome: nome.trim() } },
+      })
       if (error) throw error
       // O Supabase não revela se o e-mail já existe; nesse caso volta um usuário sem identidades.
       if (data.user && data.user.identities?.length === 0) {
@@ -142,7 +158,8 @@ export default function Login() {
 
   const redefinir = (e: FormEvent) => {
     e.preventDefault()
-    if (senha.length < SENHA_MINIMA) return setErro(`A senha precisa ter pelo menos ${SENHA_MINIMA} caracteres.`)
+    const problema = problemaNaSenha()
+    if (problema) return setErro(problema)
     executar(async () => {
       // O código já faz o login; a tela fica aberta até a senha nova ser gravada.
       segurarEntrada(true)
@@ -169,7 +186,7 @@ export default function Login() {
         autoComplete="email"
         inputMode="email"
         required
-        autoFocus={!email}
+        autoFocus={!email && modo !== 'criar'}
       />
     </Rotulo>
   )
@@ -195,6 +212,22 @@ export default function Login() {
           {verSenha ? <EyeOff size={20} /> : <Eye size={20} />}
         </button>
       </div>
+    </Rotulo>
+  )
+
+  const campoConfirmar = (
+    <Rotulo texto="Confirme a senha">
+      <CampoTexto
+        type={verSenha ? 'text' : 'password'}
+        value={confirmacao}
+        onChange={(e) => setConfirmacao(e.target.value)}
+        autoComplete="new-password"
+        required
+        aria-invalid={confirmacao.length > 0 && confirmacao !== senha}
+      />
+      {confirmacao.length > 0 && confirmacao !== senha && (
+        <span className="px-1 text-sm font-semibold text-perigo">As senhas não são iguais.</span>
+      )}
     </Rotulo>
   )
 
@@ -286,8 +319,19 @@ export default function Login() {
 
       {modo === 'criar' && (
         <form className="grid gap-4" onSubmit={criar}>
+          <Rotulo texto="Seu nome">
+            <CampoTexto
+              value={nome}
+              onChange={(e) => setNome(e.target.value)}
+              autoComplete="name"
+              autoCapitalize="words"
+              required
+              autoFocus
+            />
+          </Rotulo>
           {campoEmail}
           {campoSenha('Crie uma senha', true)}
+          {campoConfirmar}
           <Botao type="submit" variante="primario" tamanho="lg" disabled={ocupado || !online}>
             {ocupado ? 'Criando…' : 'Criar conta'}
           </Botao>
@@ -325,6 +369,7 @@ export default function Login() {
           </p>
           {campoCodigo}
           {campoSenha('Nova senha', true)}
+          {campoConfirmar}
           <Botao type="submit" variante="primario" tamanho="lg" disabled={ocupado || codigo.length < 6}>
             {ocupado ? 'Salvando…' : 'Salvar nova senha e entrar'}
           </Botao>
