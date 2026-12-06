@@ -94,3 +94,31 @@ export async function fecharCaixa(caixaId: number, valorContado: number): Promis
     })
   })
 }
+
+export interface ContagemMovimentacao {
+  vendas: number
+  caixas: number
+  movimentos: number
+  comandas: number
+}
+
+/** Quanto existe de histórico de vendas e caixas (para mostrar antes de limpar). */
+export async function contarMovimentacao(): Promise<ContagemMovimentacao> {
+  const [vendas, caixas, movimentos, comandas] = await Promise.all([
+    db.vendas.count(),
+    db.caixas.count(),
+    db.movimentos.count(),
+    db.comandas.count(),
+  ])
+  return { vendas, caixas, movimentos, comandas }
+}
+
+/**
+ * Zera o histórico do caixa: vendas, caixas (inclusive o aberto), sangrias/suprimentos e comandas abertas.
+ * Produtos, categorias, compras e ajustes continuam. Não pode ser desfeito.
+ */
+export async function limparMovimentacao(): Promise<void> {
+  await db.transaction('rw', db.vendas, db.caixas, db.movimentos, db.comandas, async () => {
+    await Promise.all([db.vendas.clear(), db.caixas.clear(), db.movimentos.clear(), db.comandas.clear()])
+  })
+}

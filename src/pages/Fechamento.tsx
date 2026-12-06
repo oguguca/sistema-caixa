@@ -6,6 +6,7 @@ import { useConfirmar } from '../components/Confirmacao'
 import { ModalAbrirCaixa } from '../components/fechamento/ModalAbrirCaixa'
 import { ModalFecharCaixa } from '../components/fechamento/ModalFecharCaixa'
 import { ListaVendas } from '../components/fechamento/ListaVendas'
+import { ModalLimparTudo } from '../components/fechamento/ModalLimparTudo'
 import { ModalMovimento } from '../components/fechamento/ModalMovimento'
 import { RelatorioCaixa } from '../components/fechamento/RelatorioCaixa'
 import { ResumoCaixaView } from '../components/fechamento/ResumoCaixaView'
@@ -22,6 +23,7 @@ export default function Fechamento() {
   const caixa = useCaixaAberto()
   const [abrindo, setAbrindo] = useState(false)
   const [relatorio, setRelatorio] = useState<number | null>(null)
+  const [limpando, setLimpando] = useState(false)
 
   if (relatorio !== null) return <RelatorioCaixa caixaId={relatorio} aoVoltar={() => setRelatorio(null)} />
 
@@ -42,8 +44,20 @@ export default function Fechamento() {
         )}
         {caixa && <CaixaAtual caixa={caixa} aoVerRelatorio={setRelatorio} />}
         <Historico aoAbrir={setRelatorio} />
+        <Secao titulo="Limpar tudo">
+          <p className="text-suave">
+            Apaga todas as vendas, o caixa aberto, os fechamentos anteriores, as sangrias/suprimentos e as comandas
+            abertas. Use para entregar o sistema zerado ou começar do zero. Produtos continuam cadastrados.
+          </p>
+          <div>
+            <Botao variante="perigo" onClick={() => setLimpando(true)}>
+              <Trash2 size={20} /> Limpar tudo
+            </Botao>
+          </div>
+        </Secao>
       </div>
       {abrindo && <ModalAbrirCaixa aoFechar={() => setAbrindo(false)} />}
+      {limpando && <ModalLimparTudo aoFechar={() => setLimpando(false)} />}
     </div>
   )
 }
