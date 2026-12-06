@@ -36,9 +36,9 @@ export default function Lucro() {
   }
 
   return (
-    <div className="pb-6">
+    <div className="max-w-[90rem] pb-6">
       <Cabecalho titulo="Lucro e Economia" />
-      <div className="grid max-w-[90rem] gap-5 px-4 md:px-6">
+      <div className="grid gap-5 px-4 md:px-6">
         <Segmentado
           rotulo="Seção do lucro"
           className="max-w-xl"

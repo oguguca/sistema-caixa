@@ -7,7 +7,7 @@ export const classeCampo =
 export function Rotulo({ texto, dica, children }: { texto: string; dica?: ReactNode; children: ReactNode }) {
   return (
     <label className="flex min-w-0 flex-col gap-1.5">
-      <span className="px-1 text-sm font-medium text-suave">{texto}</span>
+      <span className="text-sm font-medium text-suave">{texto}</span>
       {children}
       {dica && <span className="text-xs text-suave">{dica}</span>}
     </label>
