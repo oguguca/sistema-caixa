@@ -11,19 +11,22 @@ Frente de caixa e fechamento de caixa para pequenos comércios: adega, bar, rest
 ## Funcionalidades
 
 **Caixa (comanda)**
-- Botões grandes por categoria, busca por nome ou código.
+- Botões grandes por categoria, busca por nome ou código e aba "Mais vendidos" (últimos 30 dias).
 - Várias comandas abertas ao mesmo tempo (mesa, nome ou número).
-- `+` e `−` por item, observação por item ("sem gelo"), remover item.
+- `+` e `−` por item; tocando no item, quantidade direta com atalhos de fardo (6, 12, 15, 24), observação ("sem gelo") e remover.
 - Desconto em R$ ou %, acréscimo e botão de taxa de serviço.
 - Pagamento em dinheiro, Pix, débito e crédito, inclusive dividido entre formas.
 - Troco em letras grandes, botões de cédula (R$ 2 a R$ 200) e "valor exato".
 - Divisão da conta entre várias pessoas.
+- Botão **Corrigir** logo após a venda: desfaz e devolve os itens para a comanda (ex.: forma de pagamento errada).
+- A tela do caixa não apaga sozinha enquanto está aberta; no celular Android, vibra ao lançar.
 
 **Fechamento**
 - Abertura com fundo de troco, sangria e suprimento.
 - Total vendido, quantidade de vendas, ticket médio e total por forma de pagamento.
 - Dinheiro esperado na gaveta = fundo + recebido em dinheiro − trocos − sangrias + suprimentos.
 - Conferência do valor contado (sobra/falta) e produtos mais vendidos.
+- Lista de vendas do caixa aberto: toque numa venda para corrigir ou cancelar (estorno). Canceladas ficam no histórico e fora dos totais.
 - Histórico de fechamentos, com relatório para imprimir ou exportar em CSV.
 
 **Lucro e economia**
@@ -102,6 +105,7 @@ Os dados ficam guardados **no navegador de cada aparelho** (IndexedDB). Isso sig
 - O celular e o computador **não compartilham** os dados entre si. Cada aparelho tem o seu caixa.
 - Limpar os dados do navegador ou desinstalar o app **apaga tudo**.
 - Faça backup com frequência em **Ajustes → Baixar backup** e guarde o arquivo em outro lugar.
+- O sistema pede ao navegador para não apagar os dados sozinho e avisa em **Fechamento** quando há vendas sem backup há 3 dias ou mais.
 - Para passar os dados para outro aparelho, use **Ajustes → Restaurar backup** nele.
 
 ## Planilha de produtos
